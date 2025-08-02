@@ -17,6 +17,7 @@ export function ExpenseChart() {
     const [chartData, setChartData] = useState<any[]>([]);
 
     useEffect(() => {
+        // This avoids hydration errors by ensuring Math.random() is only called on the client
         setChartData(
             [
                 { name: "Jan", total: Math.floor(Math.random() * 40000) + 10000 },

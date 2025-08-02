@@ -58,7 +58,7 @@ function GroupCard(props: ReturnType<typeof useAppStore>['groups'][0]) {
             <CardContent className="flex-grow p-6 pt-2">
                 <div className="flex justify-between text-sm text-muted-foreground">
                     <span>Members: <strong>{props.members}</strong></span>
-                    <span>Expenses: <strong>₹{props.expenses}</strong></span>
+                    <span>Expenses: <strong>₹{props.expenses.toLocaleString()}</strong></span>
                 </div>
                 <div className="mt-4">
                     <Label htmlFor={`invite-code-${props.name}`} className="text-xs">Invite Code</Label>
@@ -99,7 +99,7 @@ function CreateGroupDialog() {
             name, 
             description,
             members: 1,
-            expenses: "0",
+            expenses: 0,
             image: "https://placehold.co/600x400.png",
             'data-ai-hint': 'group fun',
             code: Math.random().toString(36).substring(2, 8).toUpperCase() 

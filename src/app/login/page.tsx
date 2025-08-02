@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAppStore } from '@/hooks/use-app-store';
 import { useToast } from '@/hooks/use-toast';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, IndianRupee } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
@@ -39,6 +39,10 @@ export default function LoginPage() {
         const success = login(email, password);
 
         if (success) {
+            toast({
+                title: 'Login Successful!',
+                description: 'Welcome back!',
+            });
             router.push('/dashboard');
         } else {
             toast({
@@ -54,18 +58,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
             <Link href="/" className="flex items-center justify-center gap-2 font-bold text-2xl text-primary mb-2">
-                <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-8 w-8 text-accent"
-                >
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                </svg>
+                <IndianRupee className="h-8 w-8 text-accent" />
                 BudgetZen
             </Link>
           <CardTitle className="text-3xl font-bold font-headline">Welcome Back</CardTitle>

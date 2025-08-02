@@ -21,6 +21,8 @@ import { Progress } from '@/components/ui/progress';
 
 export default function DashboardPage() {
   const { groups, transactions } = useAppStore();
+  const totalExpenses = transactions.reduce((acc, tx) => acc + Math.abs(tx.amount), 0);
+  const totalBudget = 350000; // Placeholder value
 
   return (
     <>
@@ -36,13 +38,13 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <StatCard
           title="Total Budget"
-          value="₹3,50,000"
+          value={`₹${totalBudget.toLocaleString()}`}
           icon={IndianRupee}
           description="+20.1% from last month"
         />
         <StatCard
           title="Total Expenses"
-          value="₹1,50,234"
+          value={`₹${totalExpenses.toLocaleString()}`}
           icon={CreditCard}
           description="+18.1% from last month"
         />
@@ -64,7 +66,7 @@ export default function DashboardPage() {
         <div className="xl:col-span-2">
             <ExpenseChart />
         </div>
-        <RecentTransactions transactions={transactions.slice(0, 5)} />
+        <RecentTransactions />
       </div>
 
       <div className="mt-4 md:mt-0">
@@ -76,7 +78,7 @@ export default function DashboardPage() {
 
 function GroupsOverview({ groups }: { groups: ReturnType<typeof useAppStore>['groups'] }) {
     return (
-        <Card>
+        <Card className="col-span-1 lg:col-span-3">
             <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                     <CardTitle>Active Groups</CardTitle>
@@ -95,10 +97,10 @@ function GroupsOverview({ groups }: { groups: ReturnType<typeof useAppStore>['gr
     )
 }
 
-function GroupItem({ name, members, image, expenses, ...props }: { name: string, members: number, image: string, expenses: string, 'data-ai-hint': string }) {
+function GroupItem({ name, members, image, expenses, ...props }: { name: string, members: number, image: string, expenses: number, 'data-ai-hint': string }) {
     // Dummy data for budget and progress
-    const budget = parseFloat(expenses.replace(/,/g, '')) * 1.5 + 50000;
-    const expenseAmount = parseFloat(expenses.replace(/,/g, ''));
+    const budget = expenses * 1.5 + 50000;
+    const expenseAmount = expenses;
     const progress = Math.min((expenseAmount / budget) * 100, 100);
 
     return (
@@ -118,7 +120,7 @@ function GroupItem({ name, members, image, expenses, ...props }: { name: string,
                         <p className="text-xs text-muted-foreground">{members} members</p>
                     </div>
                     <div className="text-right">
-                        <p className="text-sm font-bold">₹{expenses}</p>
+                        <p className="text-sm font-bold">₹{expenseAmount.toLocaleString()}</p>
                         <p className="text-xs text-muted-foreground">Budget: ₹{budget.toLocaleString()}</p>
                     </div>
                 </div>

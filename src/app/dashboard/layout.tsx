@@ -35,7 +35,7 @@ import { useAppStore } from '@/hooks/use-app-store';
 import React, { useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { PanelLeft } from 'lucide-react';
+import { PanelLeft, IndianRupee } from 'lucide-react';
 
 export default function DashboardLayout({
   children,
@@ -44,7 +44,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated, logout, notifications, markAllAsRead } = useAppStore();
+  const { isAuthenticated, logout, notifications, markAllAsRead, addNotification } = useAppStore();
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -64,6 +64,16 @@ export default function DashboardLayout({
     { href: '/dashboard/groups', label: 'Groups', icon: Users },
     { href: '/dashboard/reports', label: 'Reports', icon: BarChart2 },
   ];
+
+  const handleLogout = () => {
+    logout();
+    addNotification({
+        id: Date.now().toString(),
+        message: 'You have been logged out.',
+        read: false,
+    });
+    router.push('/logout');
+  }
 
   const NavLinks = () => (
     <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
@@ -85,22 +95,11 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-screen w-full">
-      <div className="hidden border-r bg-card md:fixed md:inset-y-0 md:left-0 md:z-10 md:block md:w-[220px] lg:w-[280px]">
+      <div className="hidden border-r bg-card md:block md:w-[220px] lg:w-[280px]">
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-bold text-lg text-primary">
-               <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-6 w-6 text-accent"
-                >
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                </svg>
+               <IndianRupee className="h-6 w-6 text-accent" />
               <span className='font-headline'>BudgetZen</span>
             </Link>
           </div>
@@ -124,7 +123,7 @@ export default function DashboardLayout({
           </div>
         </div>
       </div>
-      <div className="flex flex-col flex-1 md:pl-[220px] lg:pl-[280px]">
+      <div className="flex flex-col flex-1">
         <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-20">
            <Sheet>
             <SheetTrigger asChild>
@@ -140,18 +139,7 @@ export default function DashboardLayout({
             <SheetContent side="left" className="flex flex-col">
                <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
                 <Link href="/" className="flex items-center gap-2 font-bold text-lg text-primary">
-                   <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-6 w-6 text-accent"
-                    >
-                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                    </svg>
+                   <IndianRupee className="h-6 w-6 text-accent" />
                   <span className='font-headline'>BudgetZen</span>
                 </Link>
               </div>
@@ -205,7 +193,7 @@ export default function DashboardLayout({
                 </DropdownMenuItem>
               </Link>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => logout()}>
+              <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Log out</span>
               </DropdownMenuItem>

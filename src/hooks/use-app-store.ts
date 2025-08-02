@@ -15,7 +15,7 @@ type Group = {
     name: string;
     description: string;
     members: number;
-    expenses: string;
+    expenses: number;
     image: string;
     'data-ai-hint': string;
     code: string;
@@ -52,10 +52,10 @@ const initialTransactions: Transaction[] = [
 ];
 
 const initialGroups: Group[] = [
-    { name: "Trip to Bali", description: "Planning our annual vacation!", members: 5, expenses: "1,96,060", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
-    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: 3, expenses: "1,51,120", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
-    { name: "Project Phoenix", description: "Collaboration for the new company project.", members: 8, expenses: "62,440", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office teamwork', code: "PHNXDEV" },
-    { name: "Weekend Getaway", description: "A short trip to the mountains.", members: 4, expenses: "44,800", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'mountains cabin', code: "WKND24" },
+    { name: "Trip to Bali", description: "Planning our annual vacation!", members: 5, expenses: 196060, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
+    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: 3, expenses: 151120, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
+    { name: "Project Phoenix", description: "Collaboration for the new company project.", members: 8, expenses: 62440, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office teamwork', code: "PHNXDEV" },
+    { name: "Weekend Getaway", description: "A short trip to the mountains.", members: 4, expenses: 44800, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'mountains cabin', code: "WKND24" },
 ]
 
 const initialNotifications: Notification[] = [
