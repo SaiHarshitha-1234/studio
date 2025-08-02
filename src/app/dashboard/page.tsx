@@ -76,10 +76,9 @@ export default function DashboardPage() {
           <RecentTransactions transactions={transactions.slice(0, 5)} />
         </div>
       </div>
+      
+      <GroupsOverview groups={groups.slice(0, 4)} />
 
-      <div className="mt-4 md:mt-0">
-        <GroupsOverview groups={groups.slice(0, 4)} />
-      </div>
     </>
   );
 }
