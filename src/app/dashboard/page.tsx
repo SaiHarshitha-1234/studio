@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAppStore } from '@/hooks/use-app-store';
+import { Progress } from '@/components/ui/progress';
 
 export default function DashboardPage() {
   const { groups, transactions } = useAppStore();
@@ -63,10 +64,11 @@ export default function DashboardPage() {
         <div className="xl:col-span-2">
             <ExpenseChart />
         </div>
-        <div className="space-y-4">
-            <RecentTransactions transactions={transactions.slice(0, 5)} />
-            <GroupsOverview groups={groups.slice(0, 3)} />
-        </div>
+        <RecentTransactions transactions={transactions.slice(0, 5)} />
+      </div>
+
+      <div className="mt-4 md:mt-0">
+        <GroupsOverview groups={groups.slice(0, 4)} />
       </div>
     </>
   );
@@ -77,14 +79,14 @@ function GroupsOverview({ groups }: { groups: ReturnType<typeof useAppStore>['gr
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
                 <div>
-                    <CardTitle>Groups</CardTitle>
-                    <CardDescription>A quick look at your active groups.</CardDescription>
+                    <CardTitle>Active Groups</CardTitle>
+                    <CardDescription>An overview of your groups' spending and progress.</CardDescription>
                 </div>
                 <Link href="/dashboard/groups">
-                    <Button variant="outline" size="sm">View All</Button>
+                    <Button variant="outline" size="sm">View All Groups</Button>
                 </Link>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardContent className="grid gap-6 md:grid-cols-2">
                 {groups.map(group => (
                     <GroupItem key={group.name} {...group} />
                 ))}
@@ -93,20 +95,34 @@ function GroupsOverview({ groups }: { groups: ReturnType<typeof useAppStore>['gr
     )
 }
 
-function GroupItem({ name, members, image, ...props }: { name: string, members: number, image: string, 'data-ai-hint': string }) {
+function GroupItem({ name, members, image, expenses, ...props }: { name: string, members: number, image: string, expenses: string, 'data-ai-hint': string }) {
+    // Dummy data for budget and progress
+    const budget = parseFloat(expenses.replace(/,/g, '')) * 1.5 + 50000;
+    const expenseAmount = parseFloat(expenses.replace(/,/g, ''));
+    const progress = Math.min((expenseAmount / budget) * 100, 100);
+
     return (
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 p-2 rounded-lg hover:bg-muted/50 transition-colors">
             <Image
                 src={image}
                 alt={name}
-                width={40}
-                height={40}
-                className="rounded-full"
+                width={48}
+                height={48}
+                className="rounded-lg"
                 {...props}
             />
-            <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">{name}</p>
-                <p className="text-sm text-muted-foreground">{members} members</p>
+            <div className="grid gap-1 flex-1">
+                <div className='flex justify-between items-start'>
+                    <div>
+                        <p className="text-sm font-semibold leading-none">{name}</p>
+                        <p className="text-xs text-muted-foreground">{members} members</p>
+                    </div>
+                    <div className="text-right">
+                        <p className="text-sm font-bold">₹{expenses}</p>
+                        <p className="text-xs text-muted-foreground">Budget: ₹{budget.toLocaleString()}</p>
+                    </div>
+                </div>
+                <Progress value={progress} className="h-2 mt-1" />
             </div>
         </div>
     )
