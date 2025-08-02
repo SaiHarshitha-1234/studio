@@ -7,6 +7,8 @@ import {
   ArrowUpRight,
   PlusCircle,
   IndianRupee,
+  HandCoins,
+  UserPlus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatCard } from '@/components/dashboard/stat-card';
@@ -66,7 +68,10 @@ export default function DashboardPage() {
         <div className="xl:col-span-2">
             <ExpenseChart />
         </div>
-        <RecentTransactions transactions={transactions.slice(0, 5)} />
+        <div className="flex flex-col gap-4">
+          <QuickActions />
+          <RecentTransactions transactions={transactions.slice(0, 5)} />
+        </div>
       </div>
 
       <div className="mt-4 md:mt-0">
@@ -75,6 +80,34 @@ export default function DashboardPage() {
     </>
   );
 }
+
+function QuickActions() {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Link href="/dashboard/settle">
+                    <Button variant="outline" className="w-full">
+                        <HandCoins className="mr-2 h-4 w-4" /> Settle Debt
+                    </Button>
+                </Link>
+                <Link href="/dashboard/groups">
+                     <Button variant="outline" className="w-full">
+                        <PlusCircle className="mr-2 h-4 w-4" /> Create Group
+                    </Button>
+                </Link>
+                <Link href="/dashboard/groups">
+                     <Button variant="outline" className="w-full">
+                        <UserPlus className="mr-2 h-4 w-4" /> Join Group
+                    </Button>
+                </Link>
+            </CardContent>
+        </Card>
+    );
+}
+
 
 function GroupsOverview({ groups }: { groups: ReturnType<typeof useAppStore>['groups'] }) {
     return (

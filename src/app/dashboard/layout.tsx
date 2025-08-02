@@ -10,6 +10,7 @@ import {
   BarChart2,
   LogOut,
   Settings,
+  HandCoins,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -69,6 +70,7 @@ export default function DashboardLayout({
     { href: '/dashboard', label: 'Dashboard', icon: Home },
     { href: '/dashboard/expenses', label: 'Expenses', icon: CreditCard },
     { href: '/dashboard/groups', label: 'Groups', icon: Users },
+    { href: '/dashboard/settle', label: 'Settle Debt', icon: HandCoins },
     { href: '/dashboard/reports', label: 'Reports', icon: BarChart2 },
   ];
 

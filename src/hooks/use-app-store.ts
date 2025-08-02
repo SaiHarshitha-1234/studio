@@ -27,17 +27,27 @@ type Notification = {
     read: boolean;
 }
 
+type Debt = {
+    id: string;
+    person: string;
+    amount: number;
+    group: string;
+}
+
 type AppState = {
     isAuthenticated: boolean;
     transactions: Transaction[];
     groups: Group[];
     notifications: Notification[];
+    debtsOwedByYou: Debt[];
+    debtsOwedToYou: Debt[];
     login: (email: string, pass: string) => boolean;
     logout: () => void;
     addTransaction: (transaction: Transaction) => void;
     createGroup: (group: Group) => void;
     addNotification: (notification: Notification) => void;
     markAllAsRead: () => void;
+    settleDebt: (debtId: string) => void;
 }
 
 const initialTransactions: Transaction[] = [
@@ -64,6 +74,17 @@ const initialNotifications: Notification[] = [
     { id: '3', message: 'You were added to "Apartment Bills"', read: false }
 ]
 
+const initialDebtsOwedByYou: Debt[] = [
+    { id: 'debt1', person: 'Jane Smith', amount: 3200, group: 'Trip to Bali' },
+    { id: 'debt2', person: 'Alex Johnson', amount: 4220, group: 'Apartment Bills' },
+];
+
+const initialDebtsOwedToYou: Debt[] = [
+    { id: 'debt3', person: 'Mike Williams', amount: 12550, group: 'Trip to Bali' },
+    { id: 'debt4', person: 'Sarah Brown', amount: 7000, group: 'Project Phoenix' },
+];
+
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
@@ -71,6 +92,8 @@ export const useAppStore = create<AppState>()(
       transactions: initialTransactions,
       groups: initialGroups,
       notifications: initialNotifications,
+      debtsOwedByYou: initialDebtsOwedByYou,
+      debtsOwedToYou: initialDebtsOwedToYou,
       login: (email, password) => {
         if (email === 'user@example.com' && password === 'password123') {
             set({ isAuthenticated: true });
@@ -84,6 +107,9 @@ export const useAppStore = create<AppState>()(
       addNotification: (notification) => set((state) => ({ notifications: [notification, ...state.notifications] })),
       markAllAsRead: () => set((state) => ({
           notifications: state.notifications.map(n => ({...n, read: true}))
+      })),
+      settleDebt: (debtId) => set((state) => ({
+        debtsOwedByYou: state.debtsOwedByYou.filter(d => d.id !== debtId)
       })),
     }),
     {
