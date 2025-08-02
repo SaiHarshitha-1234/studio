@@ -26,17 +26,6 @@ export default function LoginPage() {
         }
     }, [isAuthenticated, router]);
     
-    // Pre-fill with a default user for demonstration if no user is registered
-    useEffect(() => {
-        if (!user) {
-            setEmail('user@example.com');
-            setPassword('password123');
-        } else {
-             setEmail(user.email);
-             setPassword('');
-        }
-    }, [user])
-
     const handleLogin = () => {
         if (!email.trim() || !password.trim()) {
             toast({
@@ -94,7 +83,7 @@ export default function LoginPage() {
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <div className="relative">
-                <Input id="password" type={showPassword ? 'text' : 'password'} required value={password} onChange={e => setPassword(e.target.value)} />
+                <Input id="password" type={showPassword ? 'text' : 'password'} required value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" />
                 <Button variant="ghost" size="icon" type="button" className="absolute top-0 right-0 h-full px-3" onClick={() => setShowPassword(!showPassword)}>
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
