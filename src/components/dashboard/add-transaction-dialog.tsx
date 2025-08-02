@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useTransition, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,45 +15,16 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { categorizeExpense } from '@/ai/flows/categorize-expense';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
 import { useAppStore } from '@/hooks/use-app-store';
 
 export function AddTransactionDialog({ children }: { children: React.ReactNode }) {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
-  const [isPending, startTransition] = useTransition();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
   const { addTransaction, addNotification } = useAppStore();
-
-  useEffect(() => {
-    if (description.trim().length > 10) {
-      const handler = setTimeout(() => {
-        startTransition(async () => {
-          try {
-            const result = await categorizeExpense({ description });
-            if (result.category) {
-              setCategory(result.category);
-            }
-          } catch (error) {
-            console.error('Failed to categorize expense:', error);
-            toast({
-              title: "AI Error",
-              description: "Could not suggest a category.",
-              variant: "destructive"
-            });
-          }
-        });
-      }, 500); // Debounce for 500ms
-
-      return () => {
-        clearTimeout(handler);
-      };
-    }
-  }, [description, toast]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -106,7 +77,7 @@ export function AddTransactionDialog({ children }: { children: React.ReactNode }
           <DialogHeader>
             <DialogTitle>Add Transaction</DialogTitle>
             <DialogDescription>
-              Enter the details of your expense. Our AI will try to categorize it for you.
+              Enter the details of your expense and select a category.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -143,7 +114,6 @@ export function AddTransactionDialog({ children }: { children: React.ReactNode }
                     ))}
                   </SelectContent>
                 </Select>
-                {isPending && <Loader2 className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />}
               </div>
             </div>
           </div>
