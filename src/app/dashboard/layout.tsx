@@ -78,12 +78,7 @@ export default function DashboardLayout({
   ];
 
   const handleLogout = () => {
-    logout();
-    toast({
-        title: 'Logged Out',
-        description: 'You have been successfully logged out.',
-    });
-    router.push('/');
+    router.push('/logout');
   }
 
   const NavLinks = ({className}: {className?: string}) => (
