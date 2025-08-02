@@ -44,7 +44,14 @@ function GroupCard(props: ReturnType<typeof useAppStore>['groups'][0]) {
             title: "Copied!",
             description: "Invite code copied to clipboard.",
         });
-    }
+    };
+
+    const handleViewDetails = () => {
+        toast({
+            title: "Feature Coming Soon!",
+            description: "The group details page is under construction.",
+        });
+    };
     
     return (
         <Card className="overflow-hidden flex flex-col">
@@ -71,7 +78,7 @@ function GroupCard(props: ReturnType<typeof useAppStore>['groups'][0]) {
                 </div>
             </CardContent>
             <CardFooter className="bg-muted/50 p-4">
-                <Button className="w-full">View Details & Split</Button>
+                <Button className="w-full" onClick={handleViewDetails}>View Details & Split</Button>
             </CardFooter>
         </Card>
     );
