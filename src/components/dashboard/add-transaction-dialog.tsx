@@ -124,7 +124,7 @@ export function AddTransactionDialog({ children }: { children: React.ReactNode }
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="amount" className="text-right">
-                Amount
+                Amount (₹)
               </Label>
               <Input id="amount" type="number" placeholder="0.00" className="col-span-3" value={amount} onChange={e => setAmount(e.target.value)} />
             </div>
