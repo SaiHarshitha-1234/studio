@@ -32,7 +32,7 @@ type AppState = {
     transactions: Transaction[];
     groups: Group[];
     notifications: Notification[];
-    login: () => void;
+    login: (email: string, pass: string) => boolean;
     logout: () => void;
     addTransaction: (transaction: Transaction) => void;
     createGroup: (group: Group) => void;
@@ -71,7 +71,13 @@ export const useAppStore = create<AppState>()(
       transactions: initialTransactions,
       groups: initialGroups,
       notifications: initialNotifications,
-      login: () => set({ isAuthenticated: true }),
+      login: (email, password) => {
+        if (email === 'user@example.com' && password === 'password123') {
+            set({ isAuthenticated: true });
+            return true;
+        }
+        return false;
+      },
       logout: () => set({ isAuthenticated: false }),
       addTransaction: (transaction) => set((state) => ({ transactions: [transaction, ...state.transactions] })),
       createGroup: (group) => set((state) => ({ groups: [group, ...state.groups] })),

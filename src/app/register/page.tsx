@@ -29,7 +29,7 @@ export default function RegisterPage() {
     const handleRegister = () => {
         if(!name.trim() || !email.trim() || !password.trim()) {
             toast({
-                title: 'Registration Failed',
+                title: 'Sign-up Failed',
                 description: 'Please fill in all fields.',
                 variant: 'destructive',
             })
@@ -38,7 +38,7 @@ export default function RegisterPage() {
 
         if (password.length < 6) {
              toast({
-                title: 'Registration Failed',
+                title: 'Sign-up Failed',
                 description: 'Password must be at least 6 characters long.',
                 variant: 'destructive',
             })
@@ -46,7 +46,7 @@ export default function RegisterPage() {
         }
 
         toast({
-            title: 'Registration Successful!',
+            title: 'Sign-up Successful!',
             description: 'Please log in to continue.',
         });
         router.push('/login');
@@ -88,7 +88,7 @@ export default function RegisterPage() {
             <div className="relative">
                 <Input id="password" type={showPassword ? 'text' : 'password'} required value={password} onChange={e => setPassword(e.target.value)} />
                 <Button variant="ghost" size="icon" type="button" className="absolute top-0 right-0 h-full px-3" onClick={() => setShowPassword(!showPassword)}>
-                    {showPassword ? <EyeOff /> : <Eye />}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
             </div>
           </div>

@@ -13,8 +13,8 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
 export default function LoginPage() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const [email, setEmail] = useState('user@example.com');
+    const [password, setPassword] = useState('password123');
     const [showPassword, setShowPassword] = useState(false);
     const { login, isAuthenticated } = useAppStore();
     const router = useRouter();
@@ -27,13 +27,23 @@ export default function LoginPage() {
     }, [isAuthenticated, router]);
 
     const handleLogin = () => {
-        if(email.trim() && password.trim()) {
-            login();
+        if (!email.trim() || !password.trim()) {
+            toast({
+                title: 'Login Failed',
+                description: 'Please enter your email and password.',
+                variant: 'destructive',
+            })
+            return;
+        }
+
+        const success = login(email, password);
+
+        if (success) {
             router.push('/dashboard');
         } else {
             toast({
                 title: 'Login Failed',
-                description: 'Please enter your email and password.',
+                description: 'Invalid email or password. Please try again.',
                 variant: 'destructive',
             })
         }
@@ -59,7 +69,7 @@ export default function LoginPage() {
                 BudgetZen
             </Link>
           <CardTitle className="text-3xl font-bold font-headline">Welcome Back</CardTitle>
-          <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
+          <CardDescription>Enter your credentials to access your dashboard. (Hint: user@example.com / password123)</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -71,7 +81,7 @@ export default function LoginPage() {
             <div className="relative">
                 <Input id="password" type={showPassword ? 'text' : 'password'} required value={password} onChange={e => setPassword(e.target.value)} />
                 <Button variant="ghost" size="icon" type="button" className="absolute top-0 right-0 h-full px-3" onClick={() => setShowPassword(!showPassword)}>
-                    {showPassword ? <EyeOff /> : <Eye />}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
             </div>
           </div>
@@ -80,7 +90,7 @@ export default function LoginPage() {
             <Button className="w-full bg-primary hover:bg-primary/90" onClick={handleLogin}>Log In</Button>
           <p className="text-sm text-muted-foreground">
             Don't have an account?{' '}
-            <Link href="/register" className="font-medium text-primary hover:underline">
+            <Link href="/signup" className="font-medium text-primary hover:underline">
               Sign up
             </Link>
           </p>
