@@ -158,9 +158,8 @@ export const useAppStore = create<AppState>()(
         set((state) => ({
             groups: state.groups.map(group => {
                 if (group.code === code) {
-                    // Create a new group object with the new member
                     return {
-                        ...group, // Copy all existing properties
+                        ...group,
                         members: [...group.members, { id: user.id, name: user.name }]
                     };
                 }
@@ -239,7 +238,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'budget-zen-storage', 
-      storage: createJSONStorage(() => sessionStorage), 
+      storage: createJSONStorage(() => localStorage), 
     }
   )
 );
