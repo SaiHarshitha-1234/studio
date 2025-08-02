@@ -35,25 +35,25 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <StatCard
           title="Total Budget"
-          value="$4,231.89"
+          value="₹3,50,000"
           icon={DollarSign}
           description="+20.1% from last month"
         />
         <StatCard
           title="Total Expenses"
-          value="$1,831.00"
+          value="₹1,50,234"
           icon={CreditCard}
           description="+18.1% from last month"
         />
         <StatCard
           title="You're Owed"
-          value="$235.50"
+          value="₹19,550"
           icon={ArrowUpRight}
           description="Across 3 groups"
         />
         <StatCard
           title="You Owe"
-          value="$89.30"
+          value="₹7,420"
           icon={ArrowUpRight}
           description="Across 2 groups"
         />

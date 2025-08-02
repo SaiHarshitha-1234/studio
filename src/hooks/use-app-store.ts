@@ -41,21 +41,21 @@ type AppState = {
 }
 
 const initialTransactions: Transaction[] = [
-    { id: '1', description: "Grocery Shopping", category: "Groceries", group: "Apartment Bills", amount: -75.6, date: "2024-05-27" },
-    { id: '2', description: "Monthly Rent", category: "Rent", group: "Apartment Bills", amount: -1200.0, date: "2024-05-25" },
-    { id: '3', description: "Dinner with friends", category: "Dining", group: "Trip to Bali", amount: -54.2, date: "2024-05-24" },
-    { id: '4', description: "Movie Tickets", category: "Entertainment", group: "Personal", amount: -32.0, date: "2024-05-23" },
-    { id: '5', description: "Gas Bill", category: "Utilities", group: "Apartment Bills", amount: -88.5, date: "2024-05-22" },
-    { id: '6', description: "Flight Tickets", category: "Travel", group: "Trip to Bali", amount: -450.0, date: "2024-05-20" },
-    { id: '7', description: "Coffee", category: "Dining", group: "Personal", amount: -4.5, date: "2024-05-19" },
-    { id: '8', description: "New Backpack", category: "Shopping", group: "Trip to Bali", amount: -120.0, date: "2024-05-18" },
+    { id: '1', description: "Grocery Shopping", category: "Groceries", group: "Apartment Bills", amount: -6048.0, date: "2024-05-27" },
+    { id: '2', description: "Monthly Rent", category: "Rent", group: "Apartment Bills", amount: -96000.0, date: "2024-05-25" },
+    { id: '3', description: "Dinner with friends", category: "Dining", group: "Trip to Bali", amount: -4336.0, date: "2024-05-24" },
+    { id: '4', description: "Movie Tickets", category: "Entertainment", group: "Personal", amount: -2560.0, date: "2024-05-23" },
+    { id: '5', description: "Gas Bill", category: "Utilities", group: "Apartment Bills", amount: -7080.0, date: "2024-05-22" },
+    { id: '6', description: "Flight Tickets", category: "Travel", group: "Trip to Bali", amount: -36000.0, date: "2024-05-20" },
+    { id: '7', description: "Coffee", category: "Dining", group: "Personal", amount: -360.0, date: "2024-05-19" },
+    { id: '8', description: "New Backpack", category: "Shopping", group: "Trip to Bali", amount: -9600.0, date: "2024-05-18" },
 ];
 
 const initialGroups: Group[] = [
-    { name: "Trip to Bali", description: "Planning our annual vacation!", members: 5, expenses: "$2,450.75", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
-    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: 3, expenses: "$1,890.00", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
-    { name: "Project Phoenix", description: "Collaboration for the new company project.", members: 8, expenses: "$780.50", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office teamwork', code: "PHNXDEV" },
-    { name: "Weekend Getaway", description: "A short trip to the mountains.", members: 4, expenses: "$560.00", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'mountains cabin', code: "WKND24" },
+    { name: "Trip to Bali", description: "Planning our annual vacation!", members: 5, expenses: "1,96,060", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
+    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: 3, expenses: "1,51,120", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
+    { name: "Project Phoenix", description: "Collaboration for the new company project.", members: 8, expenses: "62,440", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office teamwork', code: "PHNXDEV" },
+    { name: "Weekend Getaway", description: "A short trip to the mountains.", members: 4, expenses: "44,800", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'mountains cabin', code: "WKND24" },
 ]
 
 const initialNotifications: Notification[] = [

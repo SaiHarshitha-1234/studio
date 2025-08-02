@@ -42,7 +42,7 @@ export function RecentTransactions() {
                                 <TableCell className="hidden sm:table-cell">
                                     <Badge variant="outline">{tx.category}</Badge>
                                 </TableCell>
-                                <TableCell className="text-right font-medium">{`$${tx.amount.toFixed(2)}`}</TableCell>
+                                <TableCell className="text-right font-medium">{`₹${tx.amount.toFixed(2)}`}</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>

@@ -2,17 +2,17 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import {ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts"
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { RadialBarChart, RadialBar, Legend, Tooltip } from "recharts"
+import { ChartContainer } from "@/components/ui/chart"
 import { Button } from "@/components/ui/button"
 import { FileDown } from "lucide-react"
 
 const categoryData = [
-  { name: "Groceries", value: 400, fill: "var(--color-chart-1)" },
-  { name: "Utilities", value: 300, fill: "var(--color-chart-2)" },
-  { name: "Dining", value: 300, fill: "var(--color-chart-3)" },
-  { name: "Transportation", value: 200, fill: "var(--color-chart-4)" },
-  { name: "Entertainment", value: 278, fill: "var(--color-chart-5)" },
+  { name: "Groceries", value: 32000, fill: "var(--color-chart-1)" },
+  { name: "Utilities", value: 24000, fill: "var(--color-chart-2)" },
+  { name: "Dining", value: 24000, fill: "var(--color-chart-3)" },
+  { name: "Transportation", value: 16000, fill: "var(--color-chart-4)" },
+  { name: "Entertainment", value: 22240, fill: "var(--color-chart-5)" },
 ]
 
 const chartConfig = {
@@ -61,28 +61,36 @@ export default function ReportsPage() {
                 </CardHeader>
                 <CardContent>
                     <ChartContainer config={chartConfig} className="h-[400px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <ChartTooltip
-                                    cursor={{fill: 'hsl(var(--muted))'}}
-                                    content={<ChartTooltipContent />}
-                                />
-                                <Pie
-                                    data={categoryData}
-                                    cx="50%"
-                                    cy="50%"
-                                    labelLine={false}
-                                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                                    outerRadius={120}
-                                    dataKey="value"
-                                >
-                                    {categoryData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={entry.fill} name={entry.name.toLowerCase()} />
-                                    ))}
-                                </Pie>
-                                <Legend />
-                            </PieChart>
-                        </ResponsiveContainer>
+                        <RadialBarChart 
+                            data={categoryData} 
+                            innerRadius="30%" 
+                            outerRadius="80%" 
+                            startAngle={180}
+                            endAngle={0}
+                        >
+                            <Tooltip 
+                                cursor={{ strokeDasharray: '6 6' }}
+                                content={({ payload }) => {
+                                    if(payload && payload.length > 0) {
+                                        const { name, value, fill } = payload[0].payload;
+                                        return (
+                                            <div className="p-2 bg-background border rounded-lg shadow-lg">
+                                                <p style={{ color: fill }}>{name}</p>
+                                                <p className="font-bold">₹{value.toLocaleString()}</p>
+                                            </div>
+                                        )
+                                    }
+                                    return null;
+                                }}
+                            />
+                             <RadialBar
+                                minAngle={15}
+                                dataKey='value'
+                                background
+                                cornerRadius={10}
+                            />
+                            <Legend iconSize={10} layout="vertical" verticalAlign="middle" align="right" />
+                        </RadialBarChart>
                     </ChartContainer>
                 </CardContent>
             </Card>
