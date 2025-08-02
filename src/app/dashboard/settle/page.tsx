@@ -14,9 +14,11 @@ import { Badge } from "@/components/ui/badge"
 export default function SettleDebtPage() {
     const { debts, settleDebt, addNotification, user } = useAppStore();
     const { toast } = useToast();
+    
+    const currentUserEmail = user?.email || 'user@example.com';
 
-    const debtsOwedByYou = debts.filter(d => d.from.id === user?.email);
-    const debtsOwedToYou = debts.filter(d => d.to.id === user?.email);
+    const debtsOwedByYou = debts.filter(d => d.from.id === currentUserEmail);
+    const debtsOwedToYou = debts.filter(d => d.to.id === currentUserEmail);
 
     const handleSettle = (debtId: string) => {
         const debt = debts.find(d => d.id === debtId);

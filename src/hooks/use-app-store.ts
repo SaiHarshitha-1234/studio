@@ -86,10 +86,10 @@ const initialTransactions: Transaction[] = [
 ];
 
 const initialGroups: Group[] = [
-    { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: 'user@example.com', name: 'Demo User'}, {id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}], expenses: 49936, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
-    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: [{id: 'user@example.com', name: 'Demo User'}, {id: 'alex@example.com', name: 'Alex J.'}], expenses: 109128, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
-    { name: "Work Buddies", description: "For team lunches and events.", members: [{id: 'user@example.com', name: 'Demo User'}, {id: 'sara@example.com', name: 'Sara K.'}], expenses: 1500, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office team', code: "WRKBUD" },
-    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: 'user@example.com', name: 'Demo User'}, {id: 'leo@example.com', name: 'Leo P.'}], expenses: 8000, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
+    { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}], expenses: 49936, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
+    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'alex@example.com', name: 'Alex J.'}], expenses: 109128, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
+    { name: "Work Buddies", description: "For team lunches and events.", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'sara@example.com', name: 'Sara K.'}], expenses: 1500, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office team', code: "WRKBUD" },
+    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'leo@example.com', name: 'Leo P.'}], expenses: 8000, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
 ];
 
 const initialNotifications: Notification[] = [

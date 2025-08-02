@@ -27,15 +27,17 @@ export default function DashboardPage() {
   const totalExpenses = transactions.reduce((acc, tx) => acc + Math.abs(tx.amount), 0);
   const totalBudget = 350000; // Placeholder value
   
+  const currentUserEmail = user?.email || 'user@example.com';
+
   const totalOwedByYou = debts
-    .filter(d => d.from.id === user?.email)
+    .filter(d => d.from.id === currentUserEmail)
     .reduce((acc, debt) => acc + debt.amount, 0);
   const totalOwedToYou = debts
-    .filter(d => d.to.id === user?.email)
+    .filter(d => d.to.id === currentUserEmail)
     .reduce((acc, debt) => acc + debt.amount, 0);
 
-  const debtsOwedToYouCount = new Set(debts.filter(d => d.to.id === user?.email).map(d => d.from.id)).size;
-  const debtsOwedByYouCount = new Set(debts.filter(d => d.from.id === user?.email).map(d => d.to.id)).size;
+  const debtsOwedToYouCount = new Set(debts.filter(d => d.to.id === currentUserEmail).map(d => d.from.id)).size;
+  const debtsOwedByYouCount = new Set(debts.filter(d => d.from.id === currentUserEmail).map(d => d.to.id)).size;
 
 
   return (
