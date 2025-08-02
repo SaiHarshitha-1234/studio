@@ -22,7 +22,7 @@ export default function Home() {
             >
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
             </svg>
-            BudgetSync
+            BudgetZen
           </Link>
           <nav className="flex items-center gap-4">
             <Link href="/login">
@@ -47,7 +47,7 @@ export default function Home() {
               Shared Expenses, Simplified.
             </h1>
             <p className="max-w-2xl mx-auto text-lg text-muted-foreground md:text-xl mb-8">
-              BudgetSync makes it easy to track your spending, manage group budgets, and settle up debts with friends and family. Real-time, collaborative, and hassle-free.
+              BudgetZen makes it easy to track your spending, manage group budgets, and settle up debts with friends and family. Real-time, collaborative, and hassle-free.
             </p>
             <Link href="/register">
               <Button size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
@@ -60,7 +60,7 @@ export default function Home() {
         {/* Features Section */}
         <section className="py-16 bg-secondary/40">
           <div className="container mx-auto px-4 md:px-6">
-            <h2 className="text-3xl font-bold text-center text-foreground mb-12 font-headline">Why BudgetSync?</h2>
+            <h2 className="text-3xl font-bold text-center text-foreground mb-12 font-headline">Why BudgetZen?</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               <FeatureCard
                 icon={<Users className="h-10 w-10 text-primary" />}
@@ -109,7 +109,7 @@ export default function Home() {
                     <StepCard
                         step="3"
                         title="Settle Up"
-                        description="BudgetSync calculates who owes who. Settle debts with a click and keep your relationships balanced."
+                        description="BudgetZen calculates who owes who. Settle debts with a click and keep your relationships balanced."
                     />
                 </div>
             </div>
@@ -119,7 +119,7 @@ export default function Home() {
 
       <footer className="bg-secondary/40 py-6">
         <div className="container mx-auto px-4 md:px-6 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} BudgetSync. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} BudgetZen. All rights reserved.</p>
         </div>
       </footer>
     </div>

@@ -81,7 +81,7 @@ export const useAppStore = create<AppState>()(
       })),
     }),
     {
-      name: 'budget-sync-storage', 
+      name: 'budget-zen-storage', 
       storage: createJSONStorage(() => sessionStorage), 
     }
   )

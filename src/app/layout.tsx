@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'BudgetSync',
+  title: 'BudgetZen',
   description: 'Multi-user budget tracker & expense splitter',
 };
 

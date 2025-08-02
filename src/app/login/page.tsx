@@ -54,7 +54,7 @@ export default function LoginPage() {
                 >
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                 </svg>
-                BudgetSync
+                BudgetZen
             </Link>
           <CardTitle className="text-3xl font-bold font-headline">Welcome Back</CardTitle>
           <CardDescription>Enter your credentials to access your dashboard.</CardDescription>

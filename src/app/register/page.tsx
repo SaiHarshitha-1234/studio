@@ -14,7 +14,7 @@ export default function RegisterPage() {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { login, isAuthenticated } = useAppStore();
+    const { isAuthenticated } = useAppStore();
     const router = useRouter();
     const { toast } = useToast();
 
@@ -26,8 +26,14 @@ export default function RegisterPage() {
 
     const handleRegister = () => {
         if(name.trim() && email.trim() && password.trim()) {
-            login(); // Simulate login on successful registration
-            router.push('/dashboard');
+            // In a real app, you would have registration logic here.
+            // For this simulation, we'll just show a success message
+            // and redirect to the login page.
+            toast({
+                title: 'Registration Successful!',
+                description: 'Please log in to continue.',
+            });
+            router.push('/login');
         } else {
             toast({
                 title: 'Registration Failed',
@@ -54,10 +60,10 @@ export default function RegisterPage() {
                 >
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                 </svg>
-                BudgetSync
+                BudgetZen
             </Link>
           <CardTitle className="text-3xl font-bold font-headline">Create an Account</CardTitle>
-          <CardDescription>Join BudgetSync to start managing your finances.</CardDescription>
+          <CardDescription>Join BudgetZen to start managing your finances.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -86,4 +92,3 @@ export default function RegisterPage() {
     </div>
   );
 }
-

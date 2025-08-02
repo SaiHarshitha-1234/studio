@@ -44,7 +44,7 @@ export default function LogoutPage() {
                     </div>
                     <CardTitle className="text-3xl font-bold font-headline">You've Been Logged Out</CardTitle>
                     <CardDescription className="text-lg text-muted-foreground pt-2">
-                        Thank you for using BudgetSync. See you soon!
+                        Thank you for using BudgetZen. See you soon!
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex justify-center gap-4">
@@ -63,4 +63,3 @@ export default function LogoutPage() {
         </div>
     );
 }
-
