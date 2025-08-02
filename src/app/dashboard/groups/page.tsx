@@ -161,7 +161,11 @@ function CreateGroupDialog() {
 
 function JoinGroupDialog() {
     const { toast } = useToast();
-    const { joinGroup, addNotification } = useAppStore();
+    const { joinGroup, addNotification, user } = useAppStore(state => ({
+        joinGroup: state.joinGroup,
+        addNotification: state.addNotification,
+        user: state.user
+    }));
     const [code, setCode] = useState('');
     const [isOpen, setIsOpen] = useState(false);
 
@@ -171,6 +175,15 @@ function JoinGroupDialog() {
              toast({
                 title: "Validation Error",
                 description: "Invite code is required.",
+                variant: "destructive"
+            });
+            return;
+        }
+
+        if(!user){
+             toast({
+                title: "Login Required",
+                description: "You must be logged in to join a group.",
                 variant: "destructive"
             });
             return;
