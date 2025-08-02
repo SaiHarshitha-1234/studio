@@ -70,6 +70,8 @@ type AppState = {
     splitExpense: (groupName: string, payload: SplitExpensePayload) => void;
 }
 
+const defaultUser: User = { name: 'Demo User', email: 'user@example.com', passwordHash: 'password123' };
+
 const initialTransactions: Transaction[] = [
     { id: '1', description: "Grocery Shopping", category: "Groceries", group: "Apartment Bills", amount: -6048.0, date: "2024-05-27" },
     { id: '2', description: "Monthly Rent", category: "Rent", group: "Apartment Bills", amount: -96000.0, date: "2024-05-25" },
@@ -97,9 +99,9 @@ const initialNotifications: Notification[] = [
 ]
 
 const initialDebts: Debt[] = [
-    { id: 'debt1', from: {id: 'user@example.com', name: 'Demo User'}, to: {id: 'jane@example.com', name: 'Jane S.'}, amount: 3200, groupName: 'Trip to Bali' },
-    { id: 'debt2', from: {id: 'user@example.com', name: 'Demo User'}, to: {id: 'alex@example.com', name: 'Alex J.'}, amount: 4220, groupName: 'Apartment Bills' },
-    { id: 'debt3', from: {id: 'mike@example.com', name: 'Mike W.'}, to: {id: 'user@example.com', name: 'Demo User'}, amount: 12550, groupName: 'Trip to Bali' },
+    { id: 'debt1', from: {id: defaultUser.email, name: defaultUser.name}, to: {id: 'jane@example.com', name: 'Jane S.'}, amount: 3200, groupName: 'Trip to Bali' },
+    { id: 'debt2', from: {id: defaultUser.email, name: defaultUser.name}, to: {id: 'alex@example.com', name: 'Alex J.'}, amount: 4220, groupName: 'Apartment Bills' },
+    { id: 'debt3', from: {id: 'mike@example.com', name: 'Mike W.'}, to: {id: defaultUser.email, name: defaultUser.name}, amount: 12550, groupName: 'Trip to Bali' },
 ];
 
 
@@ -124,7 +126,7 @@ export const useAppStore = create<AppState>()(
       },
       login: (email, password) => {
         // Fallback to a default user for demo purposes if no one has signed up
-        const userToAuth = get().user || {email: 'user@example.com', passwordHash: 'password123', name: 'Demo User'};
+        const userToAuth = get().user || defaultUser;
         
         if (userToAuth && userToAuth.email === email && userToAuth.passwordHash === password) {
             set({ isAuthenticated: true, user: { name: userToAuth.name, email: userToAuth.email, passwordHash: userToAuth.passwordHash } });
