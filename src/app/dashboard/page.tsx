@@ -66,7 +66,7 @@ export default function DashboardPage() {
         <div className="xl:col-span-2">
             <ExpenseChart />
         </div>
-        <RecentTransactions />
+        <RecentTransactions transactions={transactions.slice(0, 5)} />
       </div>
 
       <div className="mt-4 md:mt-0">

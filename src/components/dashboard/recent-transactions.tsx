@@ -16,6 +16,20 @@ import { useAppStore } from "@/hooks/use-app-store"
 type Transaction = ReturnType<typeof useAppStore>['transactions'][0];
 
 export function RecentTransactions({ transactions }: { transactions: Transaction[] }) {
+    if (!transactions) {
+        return (
+             <Card>
+                <CardHeader>
+                    <CardTitle>Recent Transactions</CardTitle>
+                    <CardDescription>Your last 5 recorded transactions.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p>No transactions to display.</p>
+                </CardContent>
+            </Card>
+        )
+    }
+
     return (
         <Card>
             <CardHeader>
