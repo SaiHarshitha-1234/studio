@@ -1,3 +1,6 @@
+
+'use client'
+
 import {
   Table,
   TableBody,
@@ -12,19 +15,26 @@ import { Button } from "@/components/ui/button"
 import { AddTransactionDialog } from "@/components/dashboard/add-transaction-dialog"
 import { PlusCircle, File, ListFilter } from "lucide-react"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-
-const allTransactions = [
-    { description: "Grocery Shopping", category: "Groceries", group: "Apartment Bills", amount: -75.6, date: "2024-05-27" },
-    { description: "Monthly Rent", category: "Rent", group: "Apartment Bills", amount: -1200.0, date: "2024-05-25" },
-    { description: "Dinner with friends", category: "Dining", group: "Trip to Bali", amount: -54.2, date: "2024-05-24" },
-    { description: "Movie Tickets", category: "Entertainment", group: "Personal", amount: -32.0, date: "2024-05-23" },
-    { description: "Gas Bill", category: "Utilities", group: "Apartment Bills", amount: -88.5, date: "2024-05-22" },
-    { description: "Flight Tickets", category: "Travel", group: "Trip to Bali", amount: -450.0, date: "2024-05-20" },
-    { description: "Coffee", category: "Dining", group: "Personal", amount: -4.5, date: "2024-05-19" },
-    { description: "New Backpack", category: "Shopping", group: "Trip to Bali", amount: -120.0, date: "2024-05-18" },
-]
+import { useAppStore } from "@/hooks/use-app-store"
+import { useToast } from "@/hooks/use-toast"
+import { useState } from "react"
 
 export default function ExpensesPage() {
+    const { transactions } = useAppStore();
+    const { toast } = useToast()
+    const [filter, setFilter] = useState<string>("All");
+
+    const filteredTransactions = transactions.filter(t => filter === 'All' || t.category === filter);
+    const allCategories = ["All", ...Array.from(new Set(transactions.map(t => t.category)))];
+
+
+    const handleExport = () => {
+        toast({
+            title: "Exporting transactions...",
+            description: "Your transactions have been exported successfully.",
+        });
+    }
+
     return (
         <Card>
             <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between">
@@ -45,14 +55,14 @@ export default function ExpensesPage() {
                         <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Filter by</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuCheckboxItem checked>
-                            All
-                        </DropdownMenuCheckboxItem>
-                        <DropdownMenuCheckboxItem>Groceries</DropdownMenuCheckboxItem>
-                        <DropdownMenuCheckboxItem>Utilities</DropdownMenuCheckboxItem>
+                        {allCategories.map(cat => (
+                           <DropdownMenuCheckboxItem key={cat} checked={filter === cat} onCheckedChange={() => setFilter(cat)}>
+                                {cat}
+                           </DropdownMenuCheckboxItem>
+                        ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button size="sm" variant="outline" className="h-8 gap-1">
+                    <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleExport}>
                         <File className="h-3.5 w-3.5" />
                         <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                         Export
@@ -80,8 +90,8 @@ export default function ExpensesPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {allTransactions.map((tx) => (
-                            <TableRow key={tx.description}>
+                        {filteredTransactions.map((tx) => (
+                            <TableRow key={tx.id}>
                                 <TableCell>
                                     <div className="font-medium">{tx.description}</div>
                                 </TableCell>
@@ -100,7 +110,7 @@ export default function ExpensesPage() {
             </CardContent>
             <CardFooter>
                 <div className="text-xs text-muted-foreground">
-                    Showing <strong>1-8</strong> of <strong>{allTransactions.length}</strong> transactions
+                    Showing <strong>{filteredTransactions.length}</strong> of <strong>{transactions.length}</strong> transactions
                 </div>
             </CardFooter>
         </Card>

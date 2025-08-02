@@ -1,3 +1,6 @@
+
+'use client'
+
 import {
   Table,
   TableBody,
@@ -8,16 +11,12 @@ import {
 } from "@/components/ui/table"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-
-const transactions = [
-    { description: "Grocery Shopping", category: "Groceries", amount: -75.6, date: "2024-05-27" },
-    { description: "Monthly Rent", category: "Rent", amount: -1200.0, date: "2024-05-25" },
-    { description: "Dinner with friends", category: "Dining", amount: -54.2, date: "2024-05-24" },
-    { description: "Movie Tickets", category: "Entertainment", amount: -32.0, date: "2024-05-23" },
-    { description: "Gas Bill", category: "Utilities", amount: -88.5, date: "2024-05-22" },
-]
+import { useAppStore } from "@/hooks/use-app-store"
 
 export function RecentTransactions() {
+    const { transactions } = useAppStore();
+    const recentTransactions = transactions.slice(0, 5);
+
     return (
         <Card>
             <CardHeader>
@@ -34,8 +33,8 @@ export function RecentTransactions() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {transactions.map((tx) => (
-                            <TableRow key={tx.description}>
+                        {recentTransactions.map((tx) => (
+                            <TableRow key={tx.id}>
                                 <TableCell>
                                     <div className="font-medium">{tx.description}</div>
                                     <div className="text-xs text-muted-foreground md:hidden">{tx.date}</div>

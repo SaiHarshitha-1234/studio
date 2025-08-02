@@ -1,3 +1,6 @@
+
+'use client'
+
 import {
   DollarSign,
   Users,
@@ -13,8 +16,11 @@ import { AddTransactionDialog } from '@/components/dashboard/add-transaction-dia
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useAppStore } from '@/hooks/use-app-store';
 
 export default function DashboardPage() {
+  const { groups } = useAppStore();
+
   return (
     <>
       <div className="flex items-center justify-between">
@@ -59,14 +65,14 @@ export default function DashboardPage() {
         </div>
         <div className="space-y-4">
             <RecentTransactions />
-            <GroupsOverview/>
+            <GroupsOverview groups={groups.slice(0, 3)} />
         </div>
       </div>
     </>
   );
 }
 
-function GroupsOverview() {
+function GroupsOverview({ groups }: { groups: ReturnType<typeof useAppStore>['groups'] }) {
     return (
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
@@ -79,9 +85,9 @@ function GroupsOverview() {
                 </Link>
             </CardHeader>
             <CardContent className="grid gap-4">
-                <GroupItem name="Trip to Bali" members={5} image="https://placehold.co/40x40.png" data-ai-hint="travel beach" />
-                <GroupItem name="Apartment Bills" members={3} image="https://placehold.co/40x40.png" data-ai-hint="apartment building" />
-                <GroupItem name="Project Phoenix" members={8} image="https://placehold.co/40x40.png" data-ai-hint="teamwork office" />
+                {groups.map(group => (
+                    <GroupItem key={group.name} {...group} />
+                ))}
             </CardContent>
         </Card>
     )

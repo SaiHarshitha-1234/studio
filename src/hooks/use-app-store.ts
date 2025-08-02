@@ -1,0 +1,88 @@
+
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware'
+
+type Transaction = {
+    id: string;
+    description: string;
+    category: string;
+    group: string;
+    amount: number;
+    date: string;
+}
+
+type Group = {
+    name: string;
+    description: string;
+    members: number;
+    expenses: string;
+    image: string;
+    'data-ai-hint': string;
+    code: string;
+}
+
+type Notification = {
+    id: string;
+    message: string;
+    read: boolean;
+}
+
+type AppState = {
+    isAuthenticated: boolean;
+    transactions: Transaction[];
+    groups: Group[];
+    notifications: Notification[];
+    login: () => void;
+    logout: () => void;
+    addTransaction: (transaction: Transaction) => void;
+    createGroup: (group: Group) => void;
+    addNotification: (notification: Notification) => void;
+    markAllAsRead: () => void;
+}
+
+const initialTransactions: Transaction[] = [
+    { id: '1', description: "Grocery Shopping", category: "Groceries", group: "Apartment Bills", amount: -75.6, date: "2024-05-27" },
+    { id: '2', description: "Monthly Rent", category: "Rent", group: "Apartment Bills", amount: -1200.0, date: "2024-05-25" },
+    { id: '3', description: "Dinner with friends", category: "Dining", group: "Trip to Bali", amount: -54.2, date: "2024-05-24" },
+    { id: '4', description: "Movie Tickets", category: "Entertainment", group: "Personal", amount: -32.0, date: "2024-05-23" },
+    { id: '5', description: "Gas Bill", category: "Utilities", group: "Apartment Bills", amount: -88.5, date: "2024-05-22" },
+    { id: '6', description: "Flight Tickets", category: "Travel", group: "Trip to Bali", amount: -450.0, date: "2024-05-20" },
+    { id: '7', description: "Coffee", category: "Dining", group: "Personal", amount: -4.5, date: "2024-05-19" },
+    { id: '8', description: "New Backpack", category: "Shopping", group: "Trip to Bali", amount: -120.0, date: "2024-05-18" },
+];
+
+const initialGroups: Group[] = [
+    { name: "Trip to Bali", description: "Planning our annual vacation!", members: 5, expenses: "$2,450.75", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
+    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: 3, expenses: "$1,890.00", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
+    { name: "Project Phoenix", description: "Collaboration for the new company project.", members: 8, expenses: "$780.50", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office teamwork', code: "PHNXDEV" },
+    { name: "Weekend Getaway", description: "A short trip to the mountains.", members: 4, expenses: "$560.00", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'mountains cabin', code: "WKND24" },
+]
+
+const initialNotifications: Notification[] = [
+    { id: '1', message: 'New expense in "Trip to Bali"', read: false },
+    { id: '2', message: 'John Doe settled up.', read: true },
+    { id: '3', message: 'You were added to "Apartment Bills"', read: false }
+]
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
+      isAuthenticated: false,
+      transactions: initialTransactions,
+      groups: initialGroups,
+      notifications: initialNotifications,
+      login: () => set({ isAuthenticated: true }),
+      logout: () => set({ isAuthenticated: false }),
+      addTransaction: (transaction) => set((state) => ({ transactions: [transaction, ...state.transactions] })),
+      createGroup: (group) => set((state) => ({ groups: [group, ...state.groups] })),
+      addNotification: (notification) => set((state) => ({ notifications: [notification, ...state.notifications] })),
+      markAllAsRead: () => set((state) => ({
+          notifications: state.notifications.map(n => ({...n, read: true}))
+      })),
+    }),
+    {
+      name: 'budget-sync-storage', 
+      storage: createJSONStorage(() => sessionStorage), 
+    }
+  )
+);

@@ -1,10 +1,42 @@
+
+'use client'
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useAppStore } from '@/hooks/use-app-store';
+import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 
 export default function LoginPage() {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const { login, isAuthenticated } = useAppStore();
+    const router = useRouter();
+    const { toast } = useToast();
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            router.push('/dashboard');
+        }
+    }, [isAuthenticated, router]);
+
+    const handleLogin = () => {
+        if(email.trim() && password.trim()) {
+            login();
+            router.push('/dashboard');
+        } else {
+            toast({
+                title: 'Login Failed',
+                description: 'Please enter your email and password.',
+                variant: 'destructive',
+            })
+        }
+    }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md shadow-2xl">
@@ -30,17 +62,15 @@ export default function LoginPage() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="name@example.com" required />
+            <Input id="email" type="email" placeholder="name@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required />
+            <Input id="password" type="password" required value={password} onChange={e => setPassword(e.target.value)} />
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Link href="/dashboard" className='w-full'>
-            <Button className="w-full bg-primary hover:bg-primary/90">Log In</Button>
-          </Link>
+            <Button className="w-full bg-primary hover:bg-primary/90" onClick={handleLogin}>Log In</Button>
           <p className="text-sm text-muted-foreground">
             Don't have an account?{' '}
             <Link href="/register" className="font-medium text-primary hover:underline">

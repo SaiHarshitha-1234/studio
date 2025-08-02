@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -27,9 +28,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { useAppStore } from '@/hooks/use-app-store';
+import React, { useEffect } from 'react';
+import { Badge } from '@/components/ui/badge';
 
 export default function DashboardLayout({
   children,
@@ -37,6 +41,20 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { isAuthenticated, logout, notifications, markAllAsRead } = useAppStore();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/login');
+    }
+  }, [isAuthenticated, router]);
+  
+  if (!isAuthenticated) {
+    return null; // Or a loading spinner
+  }
+
+  const unreadNotifications = notifications.filter(n => !n.read).length;
 
   const navItems = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -107,19 +125,22 @@ export default function DashboardLayout({
             {/* Can be a search bar */}
           </div>
           
-          <DropdownMenu>
+          <DropdownMenu onOpenChange={(open) => { if (!open) markAllAsRead() }}>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="icon" className="rounded-full">
+              <Button variant="secondary" size="icon" className="rounded-full relative">
                 <Bell className="h-5 w-5" />
+                {unreadNotifications > 0 && <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0">{unreadNotifications}</Badge>}
                 <span className="sr-only">Toggle notifications</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Notifications</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>New expense in "Trip to Bali"</DropdownMenuItem>
-                <DropdownMenuItem>John Doe settled up.</DropdownMenuItem>
-                <DropdownMenuItem>You were added to "Apartment Bills"</DropdownMenuItem>
+                {notifications.length === 0 ? (
+                    <DropdownMenuItem>No new notifications</DropdownMenuItem>
+                ) : (
+                    notifications.map(n => <DropdownMenuItem key={n.id} className={cn(!n.read && "font-bold")}>{n.message}</DropdownMenuItem>)
+                )}
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -145,12 +166,10 @@ export default function DashboardLayout({
                 <span>Settings</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <Link href="/logout">
-                <DropdownMenuItem>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
-                </DropdownMenuItem>
-              </Link>
+              <DropdownMenuItem onClick={() => logout()}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>

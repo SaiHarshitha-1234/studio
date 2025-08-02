@@ -1,9 +1,27 @@
+
+'use client';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { LogIn, Home } from "lucide-react";
+import { useAppStore } from "@/hooks/use-app-store";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function LogoutPage() {
+    const { isAuthenticated, logout } = useAppStore();
+    const router = useRouter();
+
+    useEffect(() => {
+        // Logout should have been called from the dashboard layout.
+        // This page is just a confirmation screen.
+        // If the user navigates here directly while logged out, redirect them.
+        if (!isAuthenticated) {
+            // small delay to allow the store to update
+            setTimeout(() => router.push('/login'), 100);
+        }
+    }, [isAuthenticated, router, logout]);
+
     return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
             <Card className="w-full max-w-lg text-center shadow-2xl animate-in fade-in-50 duration-500">
@@ -45,3 +63,4 @@ export default function LogoutPage() {
         </div>
     );
 }
+

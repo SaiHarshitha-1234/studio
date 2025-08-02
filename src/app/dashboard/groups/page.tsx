@@ -1,3 +1,4 @@
+
 'use client'
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,17 +6,14 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAppStore } from "@/hooks/use-app-store";
+import { useToast } from "@/hooks/use-toast";
 import { PlusCircle, UserPlus, Copy } from "lucide-react";
 import Image from "next/image";
-
-const groups = [
-    { name: "Trip to Bali", description: "Planning our annual vacation!", members: 5, expenses: "$2,450.75", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
-    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: 3, expenses: "$1,890.00", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
-    { name: "Project Phoenix", description: "Collaboration for the new company project.", members: 8, expenses: "$780.50", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office teamwork', code: "PHNXDEV" },
-    { name: "Weekend Getaway", description: "A short trip to the mountains.", members: 4, expenses: "$560.00", image: "https://placehold.co/600x400.png", 'data-ai-hint': 'mountains cabin', code: "WKND24" },
-]
+import { useState } from "react";
 
 export default function GroupsPage() {
+    const { groups } = useAppStore();
     return (
         <div className="flex flex-col gap-6">
             <div className="flex items-center justify-between">
@@ -37,7 +35,17 @@ export default function GroupsPage() {
     )
 }
 
-function GroupCard(props: typeof groups[0]) {
+function GroupCard(props: ReturnType<typeof useAppStore>['groups'][0]) {
+    const { toast } = useToast();
+
+    const handleCopy = () => {
+        navigator.clipboard.writeText(props.code);
+        toast({
+            title: "Copied!",
+            description: "Invite code copied to clipboard.",
+        });
+    }
+    
     return (
         <Card className="overflow-hidden flex flex-col">
             <CardHeader className="p-0">
@@ -56,7 +64,7 @@ function GroupCard(props: typeof groups[0]) {
                     <Label htmlFor={`invite-code-${props.name}`} className="text-xs">Invite Code</Label>
                     <div className="flex items-center gap-2">
                         <Input id={`invite-code-${props.name}`} readOnly value={props.code} className="h-8"/>
-                        <Button size="icon" variant="outline" className="h-8 w-8">
+                        <Button size="icon" variant="outline" className="h-8 w-8" onClick={handleCopy}>
                             <Copy className="h-4 w-4" />
                         </Button>
                     </div>
@@ -70,59 +78,130 @@ function GroupCard(props: typeof groups[0]) {
 }
 
 function CreateGroupDialog() {
+    const { createGroup, addNotification } = useAppStore();
+    const { toast } = useToast();
+    const [name, setName] = useState('');
+    const [description, setDescription] = useState('');
+    const [isOpen, setIsOpen] = useState(false);
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if(!name.trim() || !description.trim()) {
+            toast({
+                title: "Validation Error",
+                description: "Group name and description are required.",
+                variant: "destructive"
+            })
+            return;
+        }
+
+        createGroup({ 
+            name, 
+            description,
+            members: 1,
+            expenses: "$0.00",
+            image: "https://placehold.co/600x400.png",
+            'data-ai-hint': 'group fun',
+            code: Math.random().toString(36).substring(2, 8).toUpperCase() 
+        });
+
+        addNotification({
+            id: Date.now().toString(),
+            message: `You created the group: "${name}"`,
+            read: false,
+        });
+
+        toast({
+            title: "Group Created!",
+            description: `The group "${name}" has been successfully created.`,
+        });
+
+        setName('');
+        setDescription('');
+        setIsOpen(false);
+    }
+
     return (
-        <Dialog>
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
                 <Button>
                     <PlusCircle className="mr-2 h-4 w-4" /> Create Group
                 </Button>
             </DialogTrigger>
             <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Create a New Group</DialogTitle>
-                    <DialogDescription>Give your group a name and description to get started.</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-2">
-                    <div className="space-y-2">
-                        <Label htmlFor="group-name">Group Name</Label>
-                        <Input id="group-name" placeholder="e.g., Road Trip Crew" />
+                <form onSubmit={handleSubmit}>
+                    <DialogHeader>
+                        <DialogTitle>Create a New Group</DialogTitle>
+                        <DialogDescription>Give your group a name and description to get started.</DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-2">
+                        <div className="space-y-2">
+                            <Label htmlFor="group-name">Group Name</Label>
+                            <Input id="group-name" placeholder="e.g., Road Trip Crew" value={name} onChange={(e) => setName(e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="group-description">Description</Label>
+                            <Textarea id="group-description" placeholder="A short description of your group." value={description} onChange={(e) => setDescription(e.target.value)} />
+                        </div>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="group-description">Description</Label>
-                        <Textarea id="group-description" placeholder="A short description of your group." />
-                    </div>
-                </div>
-                <DialogFooter>
-                    <Button type="submit">Create Group</Button>
-                </DialogFooter>
+                    <DialogFooter>
+                        <Button type="submit">Create Group</Button>
+                    </DialogFooter>
+                </form>
             </DialogContent>
         </Dialog>
     )
 }
 
 function JoinGroupDialog() {
+    const { toast } = useToast();
+    const [code, setCode] = useState('');
+    const [isOpen, setIsOpen] = useState(false);
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        // For now, just show a toast. In a real app, you'd validate the code.
+        if (code.trim()) {
+            toast({
+                title: "Joining Group...",
+                description: `Attempting to join group with code: ${code}`,
+            });
+            setCode('');
+            setIsOpen(false);
+        } else {
+             toast({
+                title: "Validation Error",
+                description: "Invite code is required.",
+                variant: "destructive"
+            })
+        }
+    }
+
     return (
-        <Dialog>
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
                 <Button variant="outline">
                     <UserPlus className="mr-2 h-4 w-4" /> Join Group
                 </Button>
             </DialogTrigger>
             <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Join an Existing Group</DialogTitle>
-                    <DialogDescription>Enter the invite code to join a group.</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-2">
-                    <div className="space-y-2">
-                        <Label htmlFor="invite-code">Invite Code</Label>
-                        <Input id="invite-code" placeholder="Enter code..." />
+                <form onSubmit={handleSubmit}>
+                    <DialogHeader>
+                        <DialogTitle>Join an Existing Group</DialogTitle>
+                        <DialogDescription>Enter the invite code to join a group.</DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-2">
+                        <div className="space-y-2">
+                            <Label htmlFor="invite-code">Invite Code</Label>
+                            <Input id="invite-code" placeholder="Enter code..." value={code} onChange={e => setCode(e.target.value)} />
+                        </div>
                     </div>
-                </div>
-                <DialogFooter>
-                    <Button type="submit">Join Group</Button>
-                </DialogFooter>
+                    <DialogFooter>
+                        <Button type="submit">Join Group</Button>
+                    </DialogFooter>
+                </form>
             </DialogContent>
         </Dialog>
     )
 }
+
