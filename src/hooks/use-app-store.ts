@@ -140,36 +140,28 @@ export const useAppStore = create<AppState>()(
       addTransaction: (transaction) => set((state) => ({ transactions: [transaction, ...state.transactions] })),
       createGroup: (group) => set((state) => ({ groups: [group, ...state.groups] })),
       joinGroup: (code) => {
-        const { user } = get();
+        const { user, groups } = get();
         if (!user) {
             return { success: false, message: 'You must be logged in to join a group.' };
         }
 
-        let groupToJoin: Group | undefined;
-        let alreadyMember = false;
-
-        const nextGroups = get().groups.map(g => {
-            if (g.code === code) {
-                groupToJoin = g;
-                if (g.members.some(member => member.id === user.id)) {
-                    alreadyMember = true;
-                    return g; 
-                }
-                const updatedGroup = {
-                    ...g,
-                    members: [...g.members, { id: user.id, name: user.name }]
-                };
-                return updatedGroup;
-            }
-            return g;
-        });
-
-        if (!groupToJoin) {
+        const groupIndex = groups.findIndex(g => g.code === code);
+        if (groupIndex === -1) {
             return { success: false, message: 'Invalid group code.' };
         }
-        if (alreadyMember) {
-             return { success: false, message: `You are already a member of "${groupToJoin.name}".` };
+
+        const groupToJoin = groups[groupIndex];
+        if (groupToJoin.members.some(member => member.id === user.id)) {
+            return { success: false, message: `You are already a member of "${groupToJoin.name}".` };
         }
+
+        const updatedGroup = {
+            ...groupToJoin,
+            members: [...groupToJoin.members, { id: user.id, name: user.name }]
+        };
+        
+        const nextGroups = [...groups];
+        nextGroups[groupIndex] = updatedGroup;
 
         set({ groups: nextGroups });
         return { success: true, message: `You have joined the group: "${groupToJoin.name}"` };
@@ -243,12 +235,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'budget-zen-storage', 
-      storage: createJSONStorage(() => sessionStorage), 
+      storage: createJSONStorage(() => localStorage), 
     }
   )
 );
-
-    
-    
-
-    
