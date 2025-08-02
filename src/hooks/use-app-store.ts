@@ -64,6 +64,7 @@ type AppState = {
     logout: () => void;
     addTransaction: (transaction: Transaction) => void;
     createGroup: (group: Group) => void;
+    joinGroup: (code: string) => { success: boolean, message: string };
     addNotification: (notification: Notification) => void;
     markAllAsRead: () => void;
     settleDebt: (debtId: string) => void;
@@ -86,10 +87,10 @@ const initialTransactions: Transaction[] = [
 ];
 
 const initialGroups: Group[] = [
-    { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}], expenses: 49936, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
+    { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}], expenses: 49936, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
     { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'alex@example.com', name: 'Alex J.'}], expenses: 109128, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
-    { name: "Work Buddies", description: "For team lunches and events.", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'sara@example.com', name: 'Sara K.'}], expenses: 1500, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office team', code: "WRKBUD" },
-    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'leo@example.com', name: 'Leo P.'}], expenses: 8000, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
+    { name: "Work Buddies", description: "For team lunches and events.", members: [{id: 'sara@example.com', name: 'Sara K.'}], expenses: 1500, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office team', code: "WRKBUD" },
+    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: 'leo@example.com', name: 'Leo P.'}], expenses: 8000, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
 ];
 
 const initialNotifications: Notification[] = [
@@ -99,29 +100,30 @@ const initialNotifications: Notification[] = [
 ]
 
 const initialDebts: Debt[] = [
-    { id: 'debt1', from: {id: defaultUser.email, name: defaultUser.name}, to: {id: 'jane@example.com', name: 'Jane S.'}, amount: 3200, groupName: 'Trip to Bali' },
-    { id: 'debt2', from: {id: defaultUser.email, name: defaultUser.name}, to: {id: 'alex@example.com', name: 'Alex J.'}, amount: 4220, groupName: 'Apartment Bills' },
-    { id: 'debt3', from: {id: 'mike@example.com', name: 'Mike W.'}, to: {id: defaultUser.email, name: defaultUser.name}, amount: 12550, groupName: 'Trip to Bali' },
+    { id: 'debt1', from: {id: 'user@example.com', name: 'Demo User'}, to: {id: 'jane@example.com', name: 'Jane S.'}, amount: 3200, groupName: 'Trip to Bali' },
+    { id: 'debt2', from: {id: 'user@example.com', name: 'Demo User'}, to: {id: 'alex@example.com', name: 'Alex J.'}, amount: 4220, groupName: 'Apartment Bills' },
+    { id: 'debt3', from: {id: 'mike@example.com', name: 'Mike W.'}, to: {id: 'user@example.com', name: 'Demo User'}, amount: 12550, groupName: 'Trip to Bali' },
 ];
 
 
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      isAuthenticated: false,
-      user: null,
+      isAuthenticated: true,
+      user: defaultUser,
       transactions: initialTransactions,
       groups: initialGroups,
       notifications: initialNotifications,
       debts: initialDebts,
       register: (name, email, password) => {
+        // This is a simplified registration. A real app would have a user list.
         const { user } = get();
         if (user && user.email === email) {
             return { success: false, message: 'User with this email already exists.' };
         }
         // In a real app, you would hash the password.
         const newUser = { name, email, passwordHash: password };
-        set({ user: newUser });
+        set({ user: newUser }); // Should set this as the registered user, but for demo we just check this one user.
         return { success: true, message: 'Registration successful!' };
       },
       login: (email, password) => {
@@ -137,6 +139,35 @@ export const useAppStore = create<AppState>()(
       logout: () => set({ isAuthenticated: false, user: null }),
       addTransaction: (transaction) => set((state) => ({ transactions: [transaction, ...state.transactions] })),
       createGroup: (group) => set((state) => ({ groups: [group, ...state.groups] })),
+      joinGroup: (code) => {
+        const { groups, user } = get();
+        if (!user) {
+            return { success: false, message: 'You must be logged in to join a group.' };
+        }
+
+        const groupToJoin = groups.find(g => g.code === code);
+
+        if (!groupToJoin) {
+            return { success: false, message: 'Invalid group code.' };
+        }
+
+        if (groupToJoin.members.some(member => member.id === user.id)) {
+            return { success: false, message: `You are already a member of "${groupToJoin.name}".` };
+        }
+
+        const updatedGroups = groups.map(group => {
+            if (group.code === code) {
+                return {
+                    ...group,
+                    members: [...group.members, { id: user.id, name: user.name }]
+                };
+            }
+            return group;
+        });
+
+        set({ groups: updatedGroups });
+        return { success: true, message: `You have joined the group: "${groupToJoin.name}"` };
+      },
       addNotification: (notification) => set((state) => ({ notifications: [notification, ...state.notifications] })),
       markAllAsRead: () => set((state) => ({
           notifications: state.notifications.map(n => ({...n, read: true}))

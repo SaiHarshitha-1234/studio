@@ -161,25 +161,41 @@ function CreateGroupDialog() {
 
 function JoinGroupDialog() {
     const { toast } = useToast();
+    const { joinGroup, addNotification } = useAppStore();
     const [code, setCode] = useState('');
     const [isOpen, setIsOpen] = useState(false);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        // For now, just show a toast. In a real app, you'd validate the code.
-        if (code.trim()) {
+        if (!code.trim()) {
+             toast({
+                title: "Validation Error",
+                description: "Invite code is required.",
+                variant: "destructive"
+            });
+            return;
+        }
+        
+        const result = joinGroup(code);
+
+        if (result.success) {
             toast({
-                title: "Joining Group...",
-                description: `Attempting to join group with code: ${code}`,
+                title: "Success!",
+                description: result.message,
+            });
+            addNotification({
+                id: Date.now().toString(),
+                message: result.message,
+                read: false,
             });
             setCode('');
             setIsOpen(false);
         } else {
              toast({
-                title: "Validation Error",
-                description: "Invite code is required.",
+                title: "Failed to Join",
+                description: result.message,
                 variant: "destructive"
-            })
+            });
         }
     }
 
@@ -199,7 +215,7 @@ function JoinGroupDialog() {
                     <div className="space-y-4 py-2">
                         <div className="space-y-2">
                             <Label htmlFor="invite-code">Invite Code</Label>
-                            <Input id="invite-code" placeholder="Enter code..." value={code} onChange={e => setCode(e.target.value)} />
+                            <Input id="invite-code" placeholder="Enter code..." value={code} onChange={e => setCode(e.target.value.toUpperCase())} />
                         </div>
                     </div>
                     <DialogFooter>
