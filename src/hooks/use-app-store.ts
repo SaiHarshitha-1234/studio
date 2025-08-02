@@ -47,8 +47,9 @@ export type User = {
 }
 
 type SplitExpensePayload = {
-  splitType: 'equally' | 'custom';
+  splitType: 'equally' | 'custom' | 'percentage';
   customAmounts: Record<string, number>; // memberId -> amount
+  customPercentages: Record<string, number>; // memberId -> percentage
 }
 
 type AppState = {
@@ -142,21 +143,15 @@ export const useAppStore = create<AppState>()(
         const { groups, debts, user } = get();
         const group = groups.find(g => g.name === groupName);
         if (!group || !user) return;
-
-        // This logic now assumes we are re-calculating the entire group's debt from scratch.
-        // It's a simplification for the purpose of this dialog.
-        // A more robust implementation would know who paid for which specific transactions.
         
-        // Let's assume the current logged-in user "paid" for everything for simplicity,
-        // and now we're splitting it among everyone.
         const payer = user ? { id: user.email, name: user.name } : group.members[0];
 
-        let newDebts: Debt[] = [...debts];
+        let newDebtsForGroup: Debt[] = [];
         
         if (payload.splitType === 'equally') {
             const amountPerPerson = group.expenses / group.members.length;
             group.members.forEach(member => {
-                if(member.id === payer.id) return; // Don't create debt for the payer
+                if(member.id === payer.id) return;
                 const newDebt: Debt = {
                     id: `debt-${Date.now()}-${member.id}`,
                     from: member,
@@ -164,16 +159,13 @@ export const useAppStore = create<AppState>()(
                     amount: amountPerPerson,
                     groupName: group.name
                 };
-                newDebts.push(newDebt);
+                newDebtsForGroup.push(newDebt);
             });
-        } else { // Custom split
+        } else if (payload.splitType === 'custom') {
             Object.entries(payload.customAmounts).forEach(([memberId, amount]) => {
                 const memberOwes = group.members.find(m => m.id === memberId);
                 if (memberOwes && amount > 0) {
-                     // In this custom split, we don't know who is owed.
-                     // A fair simplification: everyone owes the "main user" (payer).
-                     // This isn't perfect but works for this demo.
-                     if (memberOwes.id === payer.id) return; // Payer doesn't owe themselves
+                     if (memberOwes.id === payer.id) return;
                      const newDebt: Debt = {
                         id: `debt-${Date.now()}-${memberOwes.id}`,
                         from: memberOwes,
@@ -181,18 +173,30 @@ export const useAppStore = create<AppState>()(
                         amount: amount,
                         groupName: group.name
                     };
-                    newDebts.push(newDebt);
+                    newDebtsForGroup.push(newDebt);
+                }
+            });
+        } else if (payload.splitType === 'percentage') {
+            Object.entries(payload.customPercentages).forEach(([memberId, percentage]) => {
+                const memberOwes = group.members.find(m => m.id === memberId);
+                if (memberOwes && percentage > 0) {
+                    if (memberOwes.id === payer.id) return;
+                    const amount = (group.expenses * percentage) / 100;
+                    const newDebt: Debt = {
+                        id: `debt-${Date.now()}-${memberOwes.id}`,
+                        from: memberOwes,
+                        to: payer,
+                        amount: amount,
+                        groupName: group.name
+                    };
+                    newDebtsForGroup.push(newDebt);
                 }
             });
         }
         
-        // Clear old debts for this group to avoid duplicates, then add new ones
         const otherGroupsDebts = debts.filter(d => d.groupName !== groupName);
-        const thisGroupNewDebts = newDebts.filter(d => d.groupName === groupName);
-
-        // TODO: Consolidate debts (e.g., if A owes B 10 and B owes A 5, A owes B 5)
         
-        set({ debts: [...otherGroupsDebts, ...thisGroupNewDebts] });
+        set({ debts: [...otherGroupsDebts, ...newDebtsForGroup] });
       }
     }),
     {
