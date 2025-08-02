@@ -47,9 +47,6 @@ export type User = {
 }
 
 type SplitExpensePayload = {
-  description: string;
-  totalAmount: number;
-  paidBy: string; // memberId
   splitType: 'equally' | 'custom';
   customAmounts: Record<string, number>; // memberId -> amount
 }
@@ -122,9 +119,9 @@ export const useAppStore = create<AppState>()(
       },
       login: (email, password) => {
         const { user } = get();
-        const defaultUser = {email: 'user@example.com', passwordHash: 'password123', name: 'Demo User'};
-        const userToAuth = user || defaultUser;
-
+        // Fallback to a default user for demo purposes if no one has signed up
+        const userToAuth = user || {email: 'user@example.com', passwordHash: 'password123', name: 'Demo User'};
+        
         if (userToAuth && userToAuth.email === email && userToAuth.passwordHash === password) {
             set({ isAuthenticated: true, user: { name: userToAuth.name, email: userToAuth.email, passwordHash: userToAuth.passwordHash } });
             return true;
@@ -142,37 +139,24 @@ export const useAppStore = create<AppState>()(
         debts: state.debts.filter(d => d.id !== debtId)
       })),
       splitExpense: (groupName, payload) => {
-        const { groups, debts, addTransaction } = get();
+        const { groups, debts, user } = get();
         const group = groups.find(g => g.name === groupName);
-        if (!group) return;
+        if (!group || !user) return;
 
-        // 1. Add new transaction
-        addTransaction({
-            id: Date.now().toString(),
-            description: payload.description,
-            amount: -payload.totalAmount,
-            category: 'Group Expense', // Or derive it somehow
-            group: groupName,
-            date: new Date().toISOString().split('T')[0]
-        });
-
-        // 2. Update group total expenses
-        const updatedGroups = groups.map(g => 
-            g.name === groupName 
-                ? { ...g, expenses: g.expenses + payload.totalAmount }
-                : g
-        );
-
-        // 3. Calculate and update debts
-        const payer = group.members.find(m => m.id === payload.paidBy);
-        if (!payer) return;
+        // This logic now assumes we are re-calculating the entire group's debt from scratch.
+        // It's a simplification for the purpose of this dialog.
+        // A more robust implementation would know who paid for which specific transactions.
+        
+        // Let's assume the current logged-in user "paid" for everything for simplicity,
+        // and now we're splitting it among everyone.
+        const payer = user ? { id: user.email, name: user.name } : group.members[0];
 
         let newDebts: Debt[] = [...debts];
-        const membersToSplitWith = group.members.filter(m => m.id !== payload.paidBy);
         
         if (payload.splitType === 'equally') {
-            const amountPerPerson = payload.totalAmount / group.members.length;
-            membersToSplitWith.forEach(member => {
+            const amountPerPerson = group.expenses / group.members.length;
+            group.members.forEach(member => {
+                if(member.id === payer.id) return; // Don't create debt for the payer
                 const newDebt: Debt = {
                     id: `debt-${Date.now()}-${member.id}`,
                     from: member,
@@ -184,12 +168,15 @@ export const useAppStore = create<AppState>()(
             });
         } else { // Custom split
             Object.entries(payload.customAmounts).forEach(([memberId, amount]) => {
-                if (memberId === payload.paidBy) return; // Don't create debt for the payer
-                const member = group.members.find(m => m.id === memberId);
-                if (member && amount > 0) {
+                const memberOwes = group.members.find(m => m.id === memberId);
+                if (memberOwes && amount > 0) {
+                     // In this custom split, we don't know who is owed.
+                     // A fair simplification: everyone owes the "main user" (payer).
+                     // This isn't perfect but works for this demo.
+                     if (memberOwes.id === payer.id) return; // Payer doesn't owe themselves
                      const newDebt: Debt = {
-                        id: `debt-${Date.now()}-${member.id}`,
-                        from: member,
+                        id: `debt-${Date.now()}-${memberOwes.id}`,
+                        from: memberOwes,
                         to: payer,
                         amount: amount,
                         groupName: group.name
@@ -199,10 +186,13 @@ export const useAppStore = create<AppState>()(
             });
         }
         
+        // Clear old debts for this group to avoid duplicates, then add new ones
+        const otherGroupsDebts = debts.filter(d => d.groupName !== groupName);
+        const thisGroupNewDebts = newDebts.filter(d => d.groupName === groupName);
+
         // TODO: Consolidate debts (e.g., if A owes B 10 and B owes A 5, A owes B 5)
         
-        set({ groups: updatedGroups, debts: newDebts });
-
+        set({ debts: [...otherGroupsDebts, ...thisGroupNewDebts] });
       }
     }),
     {
@@ -211,5 +201,3 @@ export const useAppStore = create<AppState>()(
     }
   )
 );
-
-    

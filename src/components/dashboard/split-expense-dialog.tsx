@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -24,8 +24,6 @@ import { ScrollArea } from '../ui/scroll-area';
 type SplitType = 'equally' | 'custom';
 
 export function SplitExpenseDialog({ children, group: initialGroup }: { children: React.ReactNode, group: Group }) {
-  const [description, setDescription] = useState('');
-  const [totalAmount, setTotalAmount] = useState('');
   const [splitType, setSplitType] = useState<SplitType>('equally');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [customAmounts, setCustomAmounts] = useState<Record<string, number>>({});
@@ -33,6 +31,18 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
   const { splitExpense, addNotification, user, groups } = useAppStore();
 
   const group = groups.find(g => g.name === initialGroup.name) || initialGroup;
+
+  useEffect(() => {
+    // Reset state when dialog opens or group changes
+    if (isDialogOpen) {
+      setSplitType('equally');
+      const initialCustomAmounts = group.members.reduce((acc, member) => {
+        acc[member.id] = 0;
+        return acc;
+      }, {} as Record<string, number>);
+      setCustomAmounts(initialCustomAmounts);
+    }
+  }, [isDialogOpen, group]);
 
 
   const handleCustomAmountChange = (memberId: string, value: string) => {
@@ -42,18 +52,14 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
 
   const validateCustomSplit = () => {
     const sum = Object.values(customAmounts).reduce((acc, val) => acc + val, 0);
-    return Math.abs(sum - parseFloat(totalAmount)) < 0.01;
+    return Math.abs(sum - group.expenses) < 0.01;
   };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!description || !totalAmount) {
-        toast({ title: "Validation Error", description: "Please fill out description and amount.", variant: "destructive" });
-        return;
-    }
     
     if (splitType === 'custom' && !validateCustomSplit()) {
-        toast({ title: "Validation Error", description: "Custom amounts do not add up to the total amount.", variant: "destructive" });
+        toast({ title: "Validation Error", description: "Custom amounts must add up to the total group expense.", variant: "destructive" });
         return;
     }
 
@@ -63,32 +69,27 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
     }
 
     splitExpense(group.name, {
-      description,
-      totalAmount: parseFloat(totalAmount),
-      paidBy: user.email,
       splitType,
       customAmounts: splitType === 'custom' ? customAmounts : {}
     });
 
     addNotification({
         id: Date.now().toString(),
-        message: `New expense added in "${group.name}"`,
+        message: `Expenses settled in "${group.name}"`,
         read: false,
     });
 
-    toast({ title: "Success!", description: "Your expense has been split." });
+    toast({ title: "Success!", description: "The group's expenses have been split." });
     
     // Reset form and close dialog
-    setDescription('');
-    setTotalAmount('');
     setSplitType('equally');
     setCustomAmounts({});
     setIsDialogOpen(false); 
   };
 
-  const amountPerPerson = group.members.length > 0 ? (parseFloat(totalAmount) || 0) / group.members.length : 0;
+  const amountPerPerson = group.members.length > 0 ? (group.expenses || 0) / group.members.length : 0;
   const customTotal = Object.values(customAmounts).reduce((acc, val) => acc + val, 0);
-  const remainingAmount = (parseFloat(totalAmount) || 0) - customTotal;
+  const remainingAmount = (group.expenses || 0) - customTotal;
 
 
   return (
@@ -97,21 +98,13 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Split Expense in {group.name}</DialogTitle>
+            <DialogTitle>Split Expenses in {group.name}</DialogTitle>
             <DialogDescription>
-              Add a new expense and split it among group members.
+              Split the total group expense of <span className="font-bold">₹{group.expenses.toLocaleString()}</span> among the members.
             </DialogDescription>
           </DialogHeader>
           <ScrollArea className="max-h-[70vh] p-1">
             <div className="grid gap-6 py-4 pr-4">
-              <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
-                <Input id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Dinner" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="amount">Total Amount (₹)</Label>
-                <Input id="amount" type="number" placeholder="0.00" value={totalAmount} onChange={e => setTotalAmount(e.target.value)} />
-              </div>
 
               <RadioGroup value={splitType} onValueChange={(value) => setSplitType(value as SplitType)} className="grid grid-cols-2 gap-4">
                   <div>
@@ -136,6 +129,7 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
 
               {splitType === 'custom' && (
                   <div className='space-y-4'>
+                       <p className="text-sm text-muted-foreground">Enter how much each person should pay. The amounts must add up to ₹{group.expenses.toLocaleString()}.</p>
                       {group.members.map(member => (
                           <div key={member.id} className="grid grid-cols-3 items-center gap-2">
                               <Label htmlFor={`custom-amount-${member.id}`} className="truncate col-span-1">{member.name}</Label>
@@ -160,11 +154,10 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
             </div>
           </ScrollArea>
           <DialogFooter className="mt-4 pt-4 border-t">
-            <Button type="submit">Split Expense</Button>
+            <Button type="submit">Split Expenses</Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   );
 }
-
