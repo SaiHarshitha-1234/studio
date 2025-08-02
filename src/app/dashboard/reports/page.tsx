@@ -1,8 +1,9 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import {ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from "recharts"
-import { ChartTooltipContent } from "@/components/ui/chart"
+import {ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { Button } from "@/components/ui/button"
 import { FileDown } from "lucide-react"
 
@@ -13,6 +14,32 @@ const categoryData = [
   { name: "Transportation", value: 200, fill: "var(--color-chart-4)" },
   { name: "Entertainment", value: 278, fill: "var(--color-chart-5)" },
 ]
+
+const chartConfig = {
+    value: {
+        label: "Value",
+    },
+    groceries: {
+        label: "Groceries",
+        color: "hsl(var(--chart-1))",
+    },
+    utilities: {
+        label: "Utilities",
+        color: "hsl(var(--chart-2))",
+    },
+    dining: {
+        label: "Dining",
+        color: "hsl(var(--chart-3))",
+    },
+    transportation: {
+        label: "Transportation",
+        color: "hsl(var(--chart-4))",
+    },
+    entertainment: {
+        label: "Entertainment",
+        color: "hsl(var(--chart-5))",
+    },
+}
 
 export default function ReportsPage() {
     return (
@@ -33,10 +60,10 @@ export default function ReportsPage() {
                     <CardDescription>A breakdown of your expenses for the current month.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="h-[400px] w-full">
+                    <ChartContainer config={chartConfig} className="h-[400px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
-                                <Tooltip
+                                <ChartTooltip
                                     cursor={{fill: 'hsl(var(--muted))'}}
                                     content={<ChartTooltipContent />}
                                 />
@@ -50,13 +77,13 @@ export default function ReportsPage() {
                                     dataKey="value"
                                 >
                                     {categoryData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                                        <Cell key={`cell-${index}`} fill={entry.fill} name={entry.name.toLowerCase()} />
                                     ))}
                                 </Pie>
                                 <Legend />
                             </PieChart>
                         </ResponsiveContainer>
-                    </div>
+                    </ChartContainer>
                 </CardContent>
             </Card>
         </div>
