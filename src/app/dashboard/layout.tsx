@@ -114,7 +114,7 @@ export default function DashboardLayout({
               <span className='font-headline'>BudgetZen</span>
             </Link>
           </div>
-          <div className="flex-1">
+          <div className="flex-1 overflow-auto py-2">
             <NavLinks />
           </div>
           <div className="mt-auto p-4">
@@ -230,7 +230,7 @@ export default function DashboardLayout({
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
+        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background overflow-auto">
           {children}
         </main>
       </div>
