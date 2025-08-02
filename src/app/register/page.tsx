@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAppStore } from '@/hooks/use-app-store';
 import { useToast } from '@/hooks/use-toast';
+import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
@@ -14,6 +15,7 @@ export default function RegisterPage() {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const { isAuthenticated } = useAppStore();
     const router = useRouter();
     const { toast } = useToast();
@@ -25,22 +27,29 @@ export default function RegisterPage() {
     }, [isAuthenticated, router]);
 
     const handleRegister = () => {
-        if(name.trim() && email.trim() && password.trim()) {
-            // In a real app, you would have registration logic here.
-            // For this simulation, we'll just show a success message
-            // and redirect to the login page.
-            toast({
-                title: 'Registration Successful!',
-                description: 'Please log in to continue.',
-            });
-            router.push('/login');
-        } else {
+        if(!name.trim() || !email.trim() || !password.trim()) {
             toast({
                 title: 'Registration Failed',
                 description: 'Please fill in all fields.',
                 variant: 'destructive',
             })
+            return;
         }
+
+        if (password.length < 6) {
+             toast({
+                title: 'Registration Failed',
+                description: 'Password must be at least 6 characters long.',
+                variant: 'destructive',
+            })
+            return;
+        }
+
+        toast({
+            title: 'Registration Successful!',
+            description: 'Please log in to continue.',
+        });
+        router.push('/login');
     }
 
   return (
@@ -76,11 +85,16 @@ export default function RegisterPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required value={password} onChange={e => setPassword(e.target.value)} />
+            <div className="relative">
+                <Input id="password" type={showPassword ? 'text' : 'password'} required value={password} onChange={e => setPassword(e.target.value)} />
+                <Button variant="ghost" size="icon" type="button" className="absolute top-0 right-0 h-full px-3" onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff /> : <Eye />}
+                </Button>
+            </div>
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button className="w-full bg-primary hover:bg-primary/90" onClick={handleRegister}>Create Account</Button>
+          <Button className="w-full bg-primary hover:bg-primary/90" onClick={handleRegister}>Sign Up</Button>
           <p className="text-sm text-muted-foreground">
             Already have an account?{' '}
             <Link href="/login" className="font-medium text-primary hover:underline">
