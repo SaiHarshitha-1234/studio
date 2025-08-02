@@ -146,32 +146,32 @@ export const useAppStore = create<AppState>()(
         }
 
         let groupToJoin: Group | undefined;
-        set((state) => {
-            const nextGroups = state.groups.map(g => {
-                if (g.code === code) {
-                    groupToJoin = g;
-                    // Check if user is already a member
-                    if (g.members.some(member => member.id === user.id)) {
-                        return g; // User already in group, do nothing
-                    }
-                    const updatedGroup = {
-                        ...g,
-                        members: [...g.members, { id: user.id, name: user.name }]
-                    };
-                    return updatedGroup;
+        let alreadyMember = false;
+
+        const nextGroups = get().groups.map(g => {
+            if (g.code === code) {
+                groupToJoin = g;
+                if (g.members.some(member => member.id === user.id)) {
+                    alreadyMember = true;
+                    return g; 
                 }
-                return g;
-            });
-            return { groups: nextGroups };
+                const updatedGroup = {
+                    ...g,
+                    members: [...g.members, { id: user.id, name: user.name }]
+                };
+                return updatedGroup;
+            }
+            return g;
         });
 
         if (!groupToJoin) {
             return { success: false, message: 'Invalid group code.' };
         }
-        if (groupToJoin.members.some(member => member.id === user.id)) {
+        if (alreadyMember) {
              return { success: false, message: `You are already a member of "${groupToJoin.name}".` };
         }
 
+        set({ groups: nextGroups });
         return { success: true, message: `You have joined the group: "${groupToJoin.name}"` };
       },
       addNotification: (notification) => set((state) => ({ notifications: [notification, ...state.notifications] })),
