@@ -8,11 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAppStore } from "@/hooks/use-app-store";
 import { useToast } from "@/hooks/use-toast";
-import { PlusCircle, UserPlus, Copy } from "lucide-react";
+import { PlusCircle, UserPlus, Copy, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import type { Group } from "@/hooks/use-app-store";
 import { SplitExpenseDialog } from "@/components/dashboard/split-expense-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 export default function GroupsPage() {
     const { groups } = useAppStore();
@@ -39,6 +40,7 @@ export default function GroupsPage() {
 
 function GroupCard({ group }: { group: Group }) {
     const { toast } = useToast();
+    const { removeGroup, addNotification } = useAppStore();
 
     const handleCopy = () => {
         navigator.clipboard.writeText(group.code);
@@ -47,14 +49,51 @@ function GroupCard({ group }: { group: Group }) {
             description: "Invite code copied to clipboard.",
         });
     };
+
+    const handleRemove = () => {
+        removeGroup(group.name);
+        toast({
+            title: "Group Removed",
+            description: `The group "${group.name}" has been removed.`,
+        });
+        addNotification({
+            id: Date.now().toString(),
+            message: `You removed the group: "${group.name}"`,
+            read: false,
+        });
+    }
     
     return (
         <Card className="overflow-hidden flex flex-col">
             <CardHeader className="p-0">
                 <Image src={group.image} alt={group.name} width={600} height={400} className="object-cover h-40 w-full" data-ai-hint={group['data-ai-hint']} />
                 <div className="p-6 pb-2">
-                    <CardTitle className="font-headline">{group.name}</CardTitle>
-                    <CardDescription className="pt-2 h-10">{group.description}</CardDescription>
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <CardTitle className="font-headline">{group.name}</CardTitle>
+                            <CardDescription className="pt-2 h-10">{group.description}</CardDescription>
+                        </div>
+                         <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                    <Trash2 className="h-5 w-5 text-destructive" />
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete the group
+                                    and all associated expenses and debts.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleRemove}>Continue</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </div>
                 </div>
             </CardHeader>
             <CardContent className="flex-grow p-6 pt-2">
@@ -161,11 +200,7 @@ function CreateGroupDialog() {
 
 function JoinGroupDialog() {
     const { toast } = useToast();
-    const { joinGroup, addNotification, user } = useAppStore(state => ({
-        joinGroup: state.joinGroup,
-        addNotification: state.addNotification,
-        user: state.user
-    }));
+    const { joinGroup, addNotification } = useAppStore();
     const [code, setCode] = useState('');
     const [isOpen, setIsOpen] = useState(false);
 
@@ -175,15 +210,6 @@ function JoinGroupDialog() {
              toast({
                 title: "Validation Error",
                 description: "Invite code is required.",
-                variant: "destructive"
-            });
-            return;
-        }
-
-        if(!user){
-             toast({
-                title: "Login Required",
-                description: "You must be logged in to join a group.",
                 variant: "destructive"
             });
             return;

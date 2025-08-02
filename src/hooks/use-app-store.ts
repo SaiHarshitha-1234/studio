@@ -65,6 +65,7 @@ type AppState = {
     addTransaction: (transaction: Transaction) => void;
     createGroup: (group: Group) => void;
     joinGroup: (code: string) => { success: boolean, message: string };
+    removeGroup: (groupName: string) => void;
     addNotification: (notification: Notification) => void;
     markAllAsRead: () => void;
     settleDebt: (debtId: string) => void;
@@ -165,6 +166,13 @@ export const useAppStore = create<AppState>()(
 
         set({ groups: nextGroups });
         return { success: true, message: `You have joined the group: "${groupToJoin.name}"` };
+      },
+      removeGroup: (groupName: string) => {
+        set((state) => ({
+            groups: state.groups.filter(g => g.name !== groupName),
+            transactions: state.transactions.filter(t => t.group !== groupName),
+            debts: state.debts.filter(d => d.groupName !== groupName),
+        }))
       },
       addNotification: (notification) => set((state) => ({ notifications: [notification, ...state.notifications] })),
       markAllAsRead: () => set((state) => ({
