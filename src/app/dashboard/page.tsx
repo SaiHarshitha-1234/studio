@@ -22,9 +22,12 @@ import { useAppStore } from '@/hooks/use-app-store';
 import { Progress } from '@/components/ui/progress';
 
 export default function DashboardPage() {
-  const { groups, transactions } = useAppStore();
+  const { groups, transactions, debtsOwedByYou, debtsOwedToYou } = useAppStore();
   const totalExpenses = transactions.reduce((acc, tx) => acc + Math.abs(tx.amount), 0);
   const totalBudget = 350000; // Placeholder value
+
+  const totalOwedByYou = debtsOwedByYou.reduce((acc, debt) => acc + debt.amount, 0);
+  const totalOwedToYou = debtsOwedToYou.reduce((acc, debt) => acc + debt.amount, 0);
 
   return (
     <>
@@ -52,15 +55,15 @@ export default function DashboardPage() {
         />
         <StatCard
           title="You're Owed"
-          value="₹19,550"
+          value={`₹${totalOwedToYou.toLocaleString()}`}
           icon={ArrowUpRight}
-          description="Across 3 groups"
+          description={`Across ${debtsOwedToYou.length} people`}
         />
         <StatCard
           title="You Owe"
-          value="₹7,420"
+          value={`₹${totalOwedByYou.toLocaleString()}`}
           icon={ArrowUpRight}
-          description="Across 2 groups"
+          description={`Across ${debtsOwedByYou.length} people`}
         />
       </div>
 
