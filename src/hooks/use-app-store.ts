@@ -84,10 +84,10 @@ const initialTransactions: Transaction[] = [
 ];
 
 const initialGroups: Group[] = [
-    { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: 'user@example.com', name: 'You'}, {id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}], expenses: 49936, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
-    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: [{id: 'user@example.com', name: 'You'}, {id: 'alex@example.com', name: 'Alex J.'}], expenses: 109128, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
-    { name: "Work Buddies", description: "For team lunches and events.", members: [{id: 'user@example.com', name: 'You'}, {id: 'sara@example.com', name: 'Sara K.'}], expenses: 1500, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office team', code: "WRKBUD" },
-    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: 'user@example.com', name: 'You'}, {id: 'leo@example.com', name: 'Leo P.'}], expenses: 8000, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
+    { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: 'user@example.com', name: 'Demo User'}, {id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}], expenses: 49936, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
+    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: [{id: 'user@example.com', name: 'Demo User'}, {id: 'alex@example.com', name: 'Alex J.'}], expenses: 109128, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
+    { name: "Work Buddies", description: "For team lunches and events.", members: [{id: 'user@example.com', name: 'Demo User'}, {id: 'sara@example.com', name: 'Sara K.'}], expenses: 1500, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office team', code: "WRKBUD" },
+    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: 'user@example.com', name: 'Demo User'}, {id: 'leo@example.com', name: 'Leo P.'}], expenses: 8000, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
 ];
 
 const initialNotifications: Notification[] = [
@@ -97,9 +97,9 @@ const initialNotifications: Notification[] = [
 ]
 
 const initialDebts: Debt[] = [
-    { id: 'debt1', from: {id: 'user@example.com', name: 'You'}, to: {id: 'jane@example.com', name: 'Jane S.'}, amount: 3200, groupName: 'Trip to Bali' },
-    { id: 'debt2', from: {id: 'user@example.com', name: 'You'}, to: {id: 'alex@example.com', name: 'Alex J.'}, amount: 4220, groupName: 'Apartment Bills' },
-    { id: 'debt3', from: {id: 'mike@example.com', name: 'Mike W.'}, to: {id: 'user@example.com', name: 'You'}, amount: 12550, groupName: 'Trip to Bali' },
+    { id: 'debt1', from: {id: 'user@example.com', name: 'Demo User'}, to: {id: 'jane@example.com', name: 'Jane S.'}, amount: 3200, groupName: 'Trip to Bali' },
+    { id: 'debt2', from: {id: 'user@example.com', name: 'Demo User'}, to: {id: 'alex@example.com', name: 'Alex J.'}, amount: 4220, groupName: 'Apartment Bills' },
+    { id: 'debt3', from: {id: 'mike@example.com', name: 'Mike W.'}, to: {id: 'user@example.com', name: 'Demo User'}, amount: 12550, groupName: 'Trip to Bali' },
 ];
 
 
@@ -123,9 +123,8 @@ export const useAppStore = create<AppState>()(
         return { success: true, message: 'Registration successful!' };
       },
       login: (email, password) => {
-        const { user } = get();
         // Fallback to a default user for demo purposes if no one has signed up
-        const userToAuth = user || {email: 'user@example.com', passwordHash: 'password123', name: 'Demo User'};
+        const userToAuth = get().user || {email: 'user@example.com', passwordHash: 'password123', name: 'Demo User'};
         
         if (userToAuth && userToAuth.email === email && userToAuth.passwordHash === password) {
             set({ isAuthenticated: true, user: { name: userToAuth.name, email: userToAuth.email, passwordHash: userToAuth.passwordHash } });
@@ -133,7 +132,7 @@ export const useAppStore = create<AppState>()(
         }
         return false;
       },
-      logout: () => set({ isAuthenticated: false }),
+      logout: () => set({ isAuthenticated: false, user: null }),
       addTransaction: (transaction) => set((state) => ({ transactions: [transaction, ...state.transactions] })),
       createGroup: (group) => set((state) => ({ groups: [group, ...state.groups] })),
       addNotification: (notification) => set((state) => ({ notifications: [notification, ...state.notifications] })),
@@ -148,7 +147,7 @@ export const useAppStore = create<AppState>()(
         const group = groups.find(g => g.name === groupName);
         if (!group || !user) return;
         
-        const payer = user ? { id: user.email, name: user.name } : group.members[0];
+        const payer = user;
 
         let newDebtsForGroup: Debt[] = [];
         

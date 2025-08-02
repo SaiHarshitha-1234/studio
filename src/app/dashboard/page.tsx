@@ -40,7 +40,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold font-headline tracking-tight">Dashboard</h1>
         <AddTransactionDialog>
           <Button>
@@ -48,7 +48,7 @@ export default function DashboardPage() {
           </Button>
         </AddTransactionDialog>
       </div>
-
+      
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <StatCard
           title="Total Budget"
