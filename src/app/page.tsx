@@ -34,7 +34,7 @@ export default function Home() {
         <section className="py-24 md:py-32 lg:py-40">
           <div className="container mx-auto px-4 md:px-6 text-center">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter text-foreground mb-4 font-headline">
-              Shared Expenses, Simplified.
+              Split Expenses, Share Memories
             </h1>
             <p className="max-w-2xl mx-auto text-lg text-muted-foreground md:text-xl mb-8">
               BudgetZen makes it easy to track your spending, manage group budgets, and settle up debts with friends and family. Real-time, collaborative, and hassle-free.
