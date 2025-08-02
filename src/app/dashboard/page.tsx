@@ -41,7 +41,7 @@ export default function DashboardPage() {
 
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold font-headline tracking-tight">Dashboard</h1>
         <AddTransactionDialog>
@@ -85,7 +85,7 @@ export default function DashboardPage() {
           <GroupsOverview groups={groups.slice(0, 4)} />
        </div>
 
-    </>
+    </div>
   );
 }
 
@@ -170,5 +170,4 @@ function GroupItem({ name, members, image, expenses, ...props }: Group) {
         </div>
     )
 }
-
     
