@@ -19,7 +19,7 @@ import Image from 'next/image';
 import { useAppStore } from '@/hooks/use-app-store';
 
 export default function DashboardPage() {
-  const { groups } = useAppStore();
+  const { groups, transactions } = useAppStore();
 
   return (
     <>
@@ -64,7 +64,7 @@ export default function DashboardPage() {
             <ExpenseChart />
         </div>
         <div className="space-y-4">
-            <RecentTransactions />
+            <RecentTransactions transactions={transactions.slice(0, 5)} />
             <GroupsOverview groups={groups.slice(0, 3)} />
         </div>
       </div>

@@ -13,10 +13,9 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { useAppStore } from "@/hooks/use-app-store"
 
-export function RecentTransactions() {
-    const { transactions } = useAppStore();
-    const recentTransactions = transactions.slice(0, 5);
+type Transaction = ReturnType<typeof useAppStore>['transactions'][0];
 
+export function RecentTransactions({ transactions }: { transactions: Transaction[] }) {
     return (
         <Card>
             <CardHeader>
@@ -33,7 +32,7 @@ export function RecentTransactions() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {recentTransactions.map((tx) => (
+                        {transactions.map((tx) => (
                             <TableRow key={tx.id}>
                                 <TableCell>
                                     <div className="font-medium">{tx.description}</div>
