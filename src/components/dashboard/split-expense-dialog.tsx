@@ -37,7 +37,8 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
     // Reset state when dialog opens or group changes
     if (isDialogOpen) {
       setSplitType('equally');
-      const initialCustoms = group.members.reduce((acc, member) => {
+      const members = group.members || [];
+      const initialCustoms = members.reduce((acc, member) => {
         acc[member.id] = 0;
         return acc;
       }, {} as Record<string, number>);
@@ -106,7 +107,8 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
     setIsDialogOpen(false); 
   };
 
-  const amountPerPerson = group.members.length > 0 ? (group.expenses || 0) / group.members.length : 0;
+  const members = group.members || [];
+  const amountPerPerson = members.length > 0 ? (group.expenses || 0) / members.length : 0;
   
   const customTotal = Object.values(customAmounts).reduce((acc, val) => acc + val, 0);
   const remainingAmount = (group.expenses || 0) - customTotal;
@@ -159,7 +161,7 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
               {splitType === 'percentage' && (
                   <div className='space-y-4'>
                        <p className="text-sm text-muted-foreground">Enter the percentage each person should pay. Percentages must add up to 100%.</p>
-                      {group.members.map(member => (
+                      {members.map(member => (
                           <div key={member.id} className="grid grid-cols-3 items-center gap-2">
                               <Label htmlFor={`custom-percentage-${member.id}`} className="truncate col-span-1">{member.name}</Label>
                               <div className='relative col-span-2'>
@@ -187,7 +189,7 @@ export function SplitExpenseDialog({ children, group: initialGroup }: { children
               {splitType === 'custom' && (
                   <div className='space-y-4'>
                        <p className="text-sm text-muted-foreground">Enter how much each person should pay. The amounts must add up to ₹{group.expenses.toLocaleString()}.</p>
-                      {group.members.map(member => (
+                      {members.map(member => (
                           <div key={member.id} className="grid grid-cols-3 items-center gap-2">
                               <Label htmlFor={`custom-amount-${member.id}`} className="truncate col-span-1">{member.name}</Label>
                                <div className='relative col-span-2'>
