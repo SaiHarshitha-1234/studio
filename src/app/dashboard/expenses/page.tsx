@@ -29,9 +29,27 @@ export default function ExpensesPage() {
 
 
     const handleExport = () => {
+        const headers = ["ID", "Description", "Category", "Group", "Date", "Amount"];
+        const csvContent = [
+            headers.join(","),
+            ...transactions.map(t => [t.id, `"${t.description}"`, t.category, t.group, t.date, t.amount].join(","))
+        ].join("\n");
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        if (link.href) {
+            URL.revokeObjectURL(link.href);
+        }
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", "transactions.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
         toast({
             title: "Exporting transactions...",
-            description: "Your transactions have been exported successfully.",
+            description: "Your transactions have been exported successfully as a CSV file.",
         });
     }
 
