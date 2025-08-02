@@ -131,14 +131,15 @@ function GroupsOverview({ groups }: { groups: Group[] }) {
             </CardHeader>
             <CardContent className="grid gap-6 md:grid-cols-2">
                 {groups.map(group => (
-                    <GroupItem key={group.name} {...group} />
+                    <GroupItem key={group.name} group={group} />
                 ))}
             </CardContent>
         </Card>
     )
 }
 
-function GroupItem({ name, members, image, expenses, ...props }: Group) {
+function GroupItem({ group }: { group: Group }) {
+    const { name, members, image, expenses } = group;
     // Dummy data for budget and progress
     const budget = expenses * 1.5 + 50000;
     const expenseAmount = expenses;
@@ -152,7 +153,7 @@ function GroupItem({ name, members, image, expenses, ...props }: Group) {
                 width={48}
                 height={48}
                 className="rounded-lg"
-                data-ai-hint={props['data-ai-hint']}
+                data-ai-hint={group['data-ai-hint']}
             />
             <div className="grid gap-1 flex-1">
                 <div className='flex justify-between items-start'>
@@ -170,5 +171,3 @@ function GroupItem({ name, members, image, expenses, ...props }: Group) {
         </div>
     )
 }
-
-    

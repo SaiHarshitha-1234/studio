@@ -30,18 +30,18 @@ export default function GroupsPage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {groups.map(group => (
-                    <GroupCard key={group.name} {...group} />
+                    <GroupCard key={group.name} group={group} />
                 ))}
             </div>
         </div>
     )
 }
 
-function GroupCard(props: Group) {
+function GroupCard({ group }: { group: Group }) {
     const { toast } = useToast();
 
     const handleCopy = () => {
-        navigator.clipboard.writeText(props.code);
+        navigator.clipboard.writeText(group.code);
         toast({
             title: "Copied!",
             description: "Invite code copied to clipboard.",
@@ -51,21 +51,21 @@ function GroupCard(props: Group) {
     return (
         <Card className="overflow-hidden flex flex-col">
             <CardHeader className="p-0">
-                <Image src={props.image} alt={props.name} width={600} height={400} className="object-cover h-40 w-full" data-ai-hint={props['data-ai-hint']} />
+                <Image src={group.image} alt={group.name} width={600} height={400} className="object-cover h-40 w-full" data-ai-hint={group['data-ai-hint']} />
                 <div className="p-6 pb-2">
-                    <CardTitle className="font-headline">{props.name}</CardTitle>
-                    <CardDescription className="pt-2 h-10">{props.description}</CardDescription>
+                    <CardTitle className="font-headline">{group.name}</CardTitle>
+                    <CardDescription className="pt-2 h-10">{group.description}</CardDescription>
                 </div>
             </CardHeader>
             <CardContent className="flex-grow p-6 pt-2">
                 <div className="flex justify-between text-sm text-muted-foreground">
-                    <span>Members: <strong>{props.members.length}</strong></span>
-                    <span>Expenses: <strong>₹{props.expenses.toLocaleString()}</strong></span>
+                    <span>Members: <strong>{group.members.length}</strong></span>
+                    <span>Expenses: <strong>₹{group.expenses.toLocaleString()}</strong></span>
                 </div>
                 <div className="mt-4">
-                    <Label htmlFor={`invite-code-${props.name}`} className="text-xs">Invite Code</Label>
+                    <Label htmlFor={`invite-code-${group.name}`} className="text-xs">Invite Code</Label>
                     <div className="flex items-center gap-2">
-                        <Input id={`invite-code-${props.name}`} readOnly value={props.code} className="h-8"/>
+                        <Input id={`invite-code-${group.name}`} readOnly value={group.code} className="h-8"/>
                         <Button size="icon" variant="outline" className="h-8 w-8" onClick={handleCopy}>
                             <Copy className="h-4 w-4" />
                         </Button>
@@ -73,7 +73,7 @@ function GroupCard(props: Group) {
                 </div>
             </CardContent>
             <CardFooter className="bg-muted/50 p-4">
-                 <SplitExpenseDialog group={props}>
+                 <SplitExpenseDialog group={group}>
                     <Button className="w-full">View Details & Split</Button>
                 </SplitExpenseDialog>
             </CardFooter>
