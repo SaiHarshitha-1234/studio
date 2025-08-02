@@ -37,6 +37,7 @@ import React, { useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { PanelLeft, IndianRupee } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardLayout({
   children,
@@ -45,13 +46,13 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated, logout, notifications, markAllAsRead, addNotification } = useAppStore(
+  const { toast } = useToast();
+  const { isAuthenticated, logout, notifications, markAllAsRead } = useAppStore(
     (state) => ({
       isAuthenticated: state.isAuthenticated,
       logout: state.logout,
       notifications: state.notifications,
       markAllAsRead: state.markAllAsRead,
-      addNotification: state.addNotification,
     })
   );
 
@@ -78,12 +79,11 @@ export default function DashboardLayout({
 
   const handleLogout = () => {
     logout();
-    addNotification({
-        id: Date.now().toString(),
-        message: 'You have been logged out.',
-        read: false,
+    toast({
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
     });
-    router.push('/logout');
+    router.push('/');
   }
 
   const NavLinks = ({className}: {className?: string}) => (
