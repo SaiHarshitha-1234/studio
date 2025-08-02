@@ -102,7 +102,7 @@ export default function ExpensesPage() {
                                     <Badge variant="outline">{tx.group}</Badge>
                                 </TableCell>
                                 <TableCell className="hidden sm:table-cell">{tx.date}</TableCell>
-                                <TableCell className="text-right font-medium">{`₹${tx.amount.toFixed(2)}`}</TableCell>
+                                <TableCell className="text-right font-medium">{`₹${Math.abs(tx.amount).toFixed(2)}`}</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>

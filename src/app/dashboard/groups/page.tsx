@@ -99,7 +99,7 @@ function CreateGroupDialog() {
             name, 
             description,
             members: 1,
-            expenses: "0.00",
+            expenses: "0",
             image: "https://placehold.co/600x400.png",
             'data-ai-hint': 'group fun',
             code: Math.random().toString(36).substring(2, 8).toUpperCase() 
@@ -204,4 +204,3 @@ function JoinGroupDialog() {
         </Dialog>
     )
 }
-
