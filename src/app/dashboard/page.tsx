@@ -67,11 +67,11 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-        <div className="xl:col-span-2">
-            <ExpenseChart />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8">
+        <div className="lg:col-span-2">
+          <ExpenseChart />
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 md:gap-8">
           <QuickActions />
           <RecentTransactions transactions={transactions.slice(0, 5)} />
         </div>
