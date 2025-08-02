@@ -9,7 +9,6 @@ import {
   CreditCard,
   BarChart2,
   LogOut,
-  ChevronDown,
   Settings,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -44,7 +43,15 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated, logout, notifications, markAllAsRead, addNotification } = useAppStore();
+  const { isAuthenticated, logout, notifications, markAllAsRead, addNotification } = useAppStore(
+    (state) => ({
+      isAuthenticated: state.isAuthenticated,
+      logout: state.logout,
+      notifications: state.notifications,
+      markAllAsRead: state.markAllAsRead,
+      addNotification: state.addNotification,
+    })
+  );
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -75,8 +82,8 @@ export default function DashboardLayout({
     router.push('/logout');
   }
 
-  const NavLinks = () => (
-    <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
+  const NavLinks = ({className}: {className?: string}) => (
+    <nav className={cn("grid items-start px-2 text-sm font-medium lg:px-4", className)}>
       {navItems.map((item) => (
         <Link
           key={item.label}
@@ -94,8 +101,8 @@ export default function DashboardLayout({
   );
 
   return (
-    <div className="flex min-h-screen w-full">
-      <div className="hidden border-r bg-card md:block md:w-[220px] lg:w-[280px]">
+    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
+      <div className="hidden border-r bg-card md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-bold text-lg text-primary">
@@ -103,7 +110,7 @@ export default function DashboardLayout({
               <span className='font-headline'>BudgetZen</span>
             </Link>
           </div>
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1">
             <NavLinks />
           </div>
           <div className="mt-auto p-4">
@@ -123,8 +130,8 @@ export default function DashboardLayout({
           </div>
         </div>
       </div>
-      <div className="flex flex-col flex-1">
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-20">
+      <div className="flex flex-col">
+        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
            <Sheet>
             <SheetTrigger asChild>
               <Button
@@ -136,14 +143,14 @@ export default function DashboardLayout({
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col">
+            <SheetContent side="left" className="flex flex-col p-0">
                <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
                 <Link href="/" className="flex items-center gap-2 font-bold text-lg text-primary">
                    <IndianRupee className="h-6 w-6 text-accent" />
                   <span className='font-headline'>BudgetZen</span>
                 </Link>
               </div>
-              <NavLinks />
+              <NavLinks className="mt-4" />
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1">
