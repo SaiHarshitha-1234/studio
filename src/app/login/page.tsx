@@ -13,10 +13,10 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
 export default function LoginPage() {
-    const [email, setEmail] = useState('user@example.com');
-    const [password, setPassword] = useState('password123');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const { login, isAuthenticated } = useAppStore();
+    const { login, isAuthenticated, user } = useAppStore();
     const router = useRouter();
     const { toast } = useToast();
 
@@ -25,6 +25,17 @@ export default function LoginPage() {
             router.push('/dashboard');
         }
     }, [isAuthenticated, router]);
+    
+    // Pre-fill with a default user for demonstration if no user is registered
+    useEffect(() => {
+        if (!user) {
+            setEmail('user@example.com');
+            setPassword('password123');
+        } else {
+             setEmail(user.email);
+             setPassword('');
+        }
+    }, [user])
 
     const handleLogin = () => {
         if (!email.trim() || !password.trim()) {
@@ -36,14 +47,25 @@ export default function LoginPage() {
             return;
         }
 
-        const success = login(email, password);
+        // Use a default user if no user is registered yet for demo purposes
+        const userToLoginWith = user || {email: 'user@example.com', passwordHash: 'password123'};
 
-        if (success) {
-            toast({
-                title: 'Login Successful!',
-                description: 'Welcome back!',
-            });
-            router.push('/dashboard');
+        if (email === userToLoginWith.email && password === userToLoginWith.passwordHash) {
+             const success = login(email, password);
+             if (success) {
+                 toast({
+                    title: 'Login Successful!',
+                    description: 'Welcome back!',
+                });
+                router.push('/dashboard');
+             } else {
+                // This case should ideally not be hit if logic is correct, but as a fallback
+                toast({
+                    title: 'Login Failed',
+                    description: 'An unexpected error occurred.',
+                    variant: 'destructive',
+                });
+             }
         } else {
             toast({
                 title: 'Login Failed',
@@ -62,7 +84,7 @@ export default function LoginPage() {
                 BudgetZen
             </Link>
           <CardTitle className="text-3xl font-bold font-headline">Welcome Back</CardTitle>
-          <CardDescription>Enter your credentials to access your dashboard. (Hint: user@example.com / password123)</CardDescription>
+          <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">

@@ -34,13 +34,21 @@ type Debt = {
     group: string;
 }
 
+type User = {
+    name: string;
+    email: string;
+    passwordHash: string; // In a real app, never store plain text passwords
+}
+
 type AppState = {
     isAuthenticated: boolean;
+    user: User | null;
     transactions: Transaction[];
     groups: Group[];
     notifications: Notification[];
     debtsOwedByYou: Debt[];
     debtsOwedToYou: Debt[];
+    register: (name: string, email: string, pass: string) => { success: boolean, message: string };
     login: (email: string, pass: string) => boolean;
     logout: () => void;
     addTransaction: (transaction: Transaction) => void;
@@ -89,13 +97,25 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       isAuthenticated: false,
+      user: null,
       transactions: initialTransactions,
       groups: initialGroups,
       notifications: initialNotifications,
       debtsOwedByYou: initialDebtsOwedByYou,
       debtsOwedToYou: initialDebtsOwedToYou,
+      register: (name, email, password) => {
+        const { user } = get();
+        if (user && user.email === email) {
+            return { success: false, message: 'User with this email already exists.' };
+        }
+        // In a real app, you would hash the password.
+        const newUser = { name, email, passwordHash: password };
+        set({ user: newUser });
+        return { success: true, message: 'Registration successful!' };
+      },
       login: (email, password) => {
-        if (email === 'user@example.com' && password === 'password123') {
+        const { user } = get();
+        if (user && user.email === email && user.passwordHash === password) {
             set({ isAuthenticated: true });
             return true;
         }

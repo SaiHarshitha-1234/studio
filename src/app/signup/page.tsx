@@ -16,7 +16,7 @@ export default function SignupPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const { isAuthenticated, addNotification } = useAppStore();
+    const { isAuthenticated, addNotification, register } = useAppStore();
     const router = useRouter();
     const { toast } = useToast();
 
@@ -44,18 +44,27 @@ export default function SignupPage() {
             })
             return;
         }
+        
+        const result = register(name, email, password);
 
-        addNotification({
-            id: Date.now().toString(),
-            message: `Welcome, ${name}! Your account is ready.`,
-            read: false,
-        });
-
-        toast({
-            title: 'Sign-up Successful!',
-            description: 'Please log in to continue.',
-        });
-        router.push('/login');
+        if (result.success) {
+            addNotification({
+                id: Date.now().toString(),
+                message: `Welcome, ${name}! Your account is ready.`,
+                read: false,
+            });
+            toast({
+                title: 'Sign-up Successful!',
+                description: 'Please log in to continue.',
+            });
+            router.push('/login');
+        } else {
+             toast({
+                title: 'Sign-up Failed',
+                description: result.message,
+                variant: 'destructive',
+            });
+        }
     }
 
   return (
@@ -76,7 +85,7 @@ export default function SignupPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="name@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
+            <Input id="email" type="email" placeholder="name@example.com" required value={email} onChange={e => setEmail(e.event.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
