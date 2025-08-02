@@ -2,11 +2,11 @@
 'use client'
 
 import {
-  DollarSign,
   Users,
   CreditCard,
   ArrowUpRight,
-  PlusCircle
+  PlusCircle,
+  IndianRupee,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatCard } from '@/components/dashboard/stat-card';
@@ -36,7 +36,7 @@ export default function DashboardPage() {
         <StatCard
           title="Total Budget"
           value="₹3,50,000"
-          icon={DollarSign}
+          icon={IndianRupee}
           description="+20.1% from last month"
         />
         <StatCard
