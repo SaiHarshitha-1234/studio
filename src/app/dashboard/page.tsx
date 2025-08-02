@@ -168,8 +168,5 @@ function GroupItem({ name, members, image, expenses, ...props }: Group) {
         </div>
     )
 }
-    
-
-    
 
     
