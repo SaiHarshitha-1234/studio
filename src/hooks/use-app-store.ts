@@ -87,10 +87,10 @@ const initialTransactions: Transaction[] = [
 ];
 
 const initialGroups: Group[] = [
-    { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}, {id: defaultUser.email, name: defaultUser.name}], expenses: 49936, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
-    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'alex@example.com', name: 'Alex J.'}], expenses: 109128, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
-    { name: "Work Buddies", description: "For team lunches and events.", members: [{id: 'sara@example.com', name: 'Sara K.'}], expenses: 1500, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office team', code: "WRKBUD" },
-    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: 'leo@example.com', name: 'Leo P.'}], expenses: 8000, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
+    { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}, {id: defaultUser.email, name: defaultUser.name}], expenses: 49936, image: `https://placehold.co/600x400/a7e5f8/1a2b3c?text=Trip+to+Bali`, 'data-ai-hint': 'travel beach', code: "BALI2024" },
+    { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'alex@example.com', name: 'Alex J.'}], expenses: 109128, image: `https://placehold.co/600x400/f8c8a7/1a2b3c?text=Apartment+Bills`, 'data-ai-hint': 'apartment city', code: "HOME5RA" },
+    { name: "Work Buddies", description: "For team lunches and events.", members: [{id: 'sara@example.com', name: 'Sara K.'}], expenses: 1500, image: `https://placehold.co/600x400/a7f8b4/1a2b3c?text=Work+Buddies`, 'data-ai-hint': 'office team', code: "WRKBUD" },
+    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: 'leo@example.com', name: 'Leo P.'}], expenses: 8000, image: `https://placehold.co/600x400/f8a7d3/1a2b3c?text=Side+Hustle`, 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
 ];
 
 const initialNotifications: Notification[] = [
@@ -138,7 +138,13 @@ export const useAppStore = create<AppState>()(
       },
       logout: () => set({ isAuthenticated: false, user: null }),
       addTransaction: (transaction) => set((state) => ({ transactions: [transaction, ...state.transactions] })),
-      createGroup: (group) => set((state) => ({ groups: [group, ...state.groups] })),
+      createGroup: (group) => {
+          const newGroup = {
+              ...group,
+              image: `https://placehold.co/600x400/a7e5f8/1a2b3c?text=${encodeURIComponent(group.name)}`,
+          }
+          set((state) => ({ groups: [newGroup, ...state.groups] }))
+      },
       joinGroup: (code) => {
         const { user } = get();
         if (!user) {
@@ -156,14 +162,14 @@ export const useAppStore = create<AppState>()(
         }
 
         set((state) => ({
-            groups: state.groups.map(group => {
-                if (group.code === code) {
+            groups: state.groups.map(g => {
+                if (g.code === code) {
                     return {
-                        ...group,
-                        members: [...group.members, { id: user.id, name: user.name }]
+                        ...g,
+                        members: [...g.members, { id: user.id, name: user.name }]
                     };
                 }
-                return group;
+                return g;
             })
         }));
 
@@ -242,3 +248,5 @@ export const useAppStore = create<AppState>()(
     }
   )
 );
+
+    
