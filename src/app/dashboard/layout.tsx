@@ -11,6 +11,7 @@ import {
   LogOut,
   Settings,
   HandCoins,
+  HelpCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -72,6 +73,7 @@ export default function DashboardLayout({
     { href: '/dashboard/groups', label: 'Groups', icon: Users },
     { href: '/dashboard/settle', label: 'Settle Debt', icon: HandCoins },
     { href: '/dashboard/reports', label: 'Reports', icon: BarChart2 },
+    { href: '/dashboard/help', label: 'Help', icon: HelpCircle },
   ];
 
   const handleLogout = () => {
@@ -124,9 +126,11 @@ export default function DashboardLayout({
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                <Button size="sm" className="w-full">
-                  Get Help
-                </Button>
+                <Link href="/dashboard/help">
+                  <Button size="sm" className="w-full">
+                    Get Help
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
           </div>
@@ -153,6 +157,23 @@ export default function DashboardLayout({
                 </Link>
               </div>
               <NavLinks className="mt-4" />
+               <div className="mt-auto p-4">
+                <Card>
+                  <CardHeader className="p-2 pt-0 md:p-4">
+                    <CardTitle>Need Help?</CardTitle>
+                    <CardDescription>
+                      Check our documentation or contact support.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
+                    <Link href="/dashboard/help">
+                        <Button size="sm" className="w-full">
+                          Get Help
+                        </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              </div>
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1">
