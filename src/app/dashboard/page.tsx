@@ -78,7 +78,7 @@ export default function DashboardPage() {
         />
       </div>
 
-       <div className="grid grid-cols-1 gap-6">
+       <div className="flex flex-col gap-6">
           <ExpenseChart />
           <QuickActions />
           <RecentTransactions transactions={transactions.slice(0, 5)} />

@@ -79,11 +79,15 @@ const initialTransactions: Transaction[] = [
     { id: '6', description: "Flight Tickets", category: "Travel", group: "Trip to Bali", amount: -36000.0, date: "2024-05-20" },
     { id: '7', description: "Coffee", category: "Dining", group: "Personal", amount: -360.0, date: "2024-05-19" },
     { id: '8', description: "New Backpack", category: "Shopping", group: "Trip to Bali", amount: -9600.0, date: "2024-05-18" },
+    { id: '9', description: "Office Lunch", category: "Dining", group: "Work Buddies", amount: -1500.0, date: "2024-05-28" },
+    { id: '10', description: "Project Supplies", category: "Shopping", group: "Side Hustle", amount: -8000.0, date: "2024-05-29" },
 ];
 
 const initialGroups: Group[] = [
     { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: 'user@example.com', name: 'You'}, {id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}], expenses: 49936, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'travel beach', code: "BALI2024" },
     { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: [{id: 'user@example.com', name: 'You'}, {id: 'alex@example.com', name: 'Alex J.'}], expenses: 109128, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'apartment city', code: "HOME5RA" },
+    { name: "Work Buddies", description: "For team lunches and events.", members: [{id: 'user@example.com', name: 'You'}, {id: 'sara@example.com', name: 'Sara K.'}], expenses: 1500, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'office team', code: "WRKBUD" },
+    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: 'user@example.com', name: 'You'}, {id: 'leo@example.com', name: 'Leo P.'}], expenses: 8000, image: "https://placehold.co/600x400.png", 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
 ];
 
 const initialNotifications: Notification[] = [
