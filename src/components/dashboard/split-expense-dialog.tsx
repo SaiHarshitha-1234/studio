@@ -23,14 +23,17 @@ import { ScrollArea } from '../ui/scroll-area';
 
 type SplitType = 'equally' | 'custom';
 
-export function SplitExpenseDialog({ children, group }: { children: React.ReactNode, group: Group }) {
+export function SplitExpenseDialog({ children, group: initialGroup }: { children: React.ReactNode, group: Group }) {
   const [description, setDescription] = useState('');
   const [totalAmount, setTotalAmount] = useState('');
   const [splitType, setSplitType] = useState<SplitType>('equally');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [customAmounts, setCustomAmounts] = useState<Record<string, number>>({});
   const { toast } = useToast();
-  const { splitExpense, addNotification, user } = useAppStore();
+  const { splitExpense, addNotification, user, groups } = useAppStore();
+
+  const group = groups.find(g => g.name === initialGroup.name) || initialGroup;
+
 
   const handleCustomAmountChange = (memberId: string, value: string) => {
     const amount = parseFloat(value) || 0;
@@ -54,10 +57,15 @@ export function SplitExpenseDialog({ children, group }: { children: React.ReactN
         return;
     }
 
+    if (!user) {
+        toast({ title: "Error", description: "You must be logged in to split an expense.", variant: "destructive" });
+        return;
+    }
+
     splitExpense(group.name, {
       description,
       totalAmount: parseFloat(totalAmount),
-      paidBy: user!.email,
+      paidBy: user.email,
       splitType,
       customAmounts: splitType === 'custom' ? customAmounts : {}
     });
@@ -160,4 +168,3 @@ export function SplitExpenseDialog({ children, group }: { children: React.ReactN
   );
 }
 
-    
