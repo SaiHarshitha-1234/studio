@@ -12,12 +12,18 @@ import { Badge } from "@/components/ui/badge"
 
 
 export default function SettleDebtPage() {
-    const { debtsOwedByYou, debtsOwedToYou, settleDebt, addNotification } = useAppStore();
+    const { debts, settleDebt, addNotification, user } = useAppStore();
     const { toast } = useToast();
 
-    const handleSettle = (debtId: string, person: string, amount: number) => {
+    const debtsOwedByYou = debts.filter(d => d.from.id === user?.email);
+    const debtsOwedToYou = debts.filter(d => d.to.id === user?.email);
+
+    const handleSettle = (debtId: string) => {
+        const debt = debts.find(d => d.id === debtId);
+        if (!debt) return;
+
         settleDebt(debtId);
-        const message = `You paid ₹${amount.toLocaleString()} to ${person}.`;
+        const message = `You paid ₹${debt.amount.toLocaleString()} to ${debt.to.name}.`;
         addNotification({
             id: Date.now().toString(),
             message,
@@ -59,11 +65,11 @@ export default function SettleDebtPage() {
                                 <TableBody>
                                     {debtsOwedByYou.length > 0 ? debtsOwedByYou.map(debt => (
                                         <TableRow key={debt.id}>
-                                            <TableCell className="font-medium">{debt.person}</TableCell>
-                                            <TableCell><Badge variant="outline">{debt.group}</Badge></TableCell>
+                                            <TableCell className="font-medium">{debt.to.name}</TableCell>
+                                            <TableCell><Badge variant="outline">{debt.groupName}</Badge></TableCell>
                                             <TableCell className="text-right font-medium">₹{debt.amount.toLocaleString()}</TableCell>
                                             <TableCell className="text-center">
-                                                <Button size="sm" onClick={() => handleSettle(debt.id, debt.person, debt.amount)}>
+                                                <Button size="sm" onClick={() => handleSettle(debt.id)}>
                                                     <HandCoins className="mr-2 h-4 w-4"/> Settle
                                                 </Button>
                                             </TableCell>
@@ -94,13 +100,17 @@ export default function SettleDebtPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {debtsOwedToYou.map(debt => (
+                                     {debtsOwedToYou.length > 0 ? debtsOwedToYou.map(debt => (
                                         <TableRow key={debt.id}>
-                                            <TableCell className="font-medium">{debt.person}</TableCell>
-                                            <TableCell><Badge variant="outline">{debt.group}</Badge></TableCell>
+                                            <TableCell className="font-medium">{debt.from.name}</TableCell>
+                                            <TableCell><Badge variant="outline">{debt.groupName}</Badge></TableCell>
                                             <TableCell className="text-right font-medium">₹{debt.amount.toLocaleString()}</TableCell>
                                         </TableRow>
-                                    ))}
+                                    )) : (
+                                         <TableRow>
+                                            <TableCell colSpan={3} className="text-center text-muted-foreground">No one owes you money right now.</TableCell>
+                                        </TableRow>
+                                    )}
                                 </TableBody>
                             </Table>
                         </CardContent>
@@ -110,3 +120,5 @@ export default function SettleDebtPage() {
         </div>
     )
 }
+
+    

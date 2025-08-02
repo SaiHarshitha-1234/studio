@@ -11,6 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { PlusCircle, UserPlus, Copy } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
+import type { Group } from "@/hooks/use-app-store";
+import { SplitExpenseDialog } from "@/components/dashboard/split-expense-dialog";
 
 export default function GroupsPage() {
     const { groups } = useAppStore();
@@ -35,7 +37,7 @@ export default function GroupsPage() {
     )
 }
 
-function GroupCard(props: ReturnType<typeof useAppStore>['groups'][0]) {
+function GroupCard(props: Group) {
     const { toast } = useToast();
 
     const handleCopy = () => {
@@ -43,13 +45,6 @@ function GroupCard(props: ReturnType<typeof useAppStore>['groups'][0]) {
         toast({
             title: "Copied!",
             description: "Invite code copied to clipboard.",
-        });
-    };
-
-    const handleViewDetails = () => {
-        toast({
-            title: "Feature Coming Soon!",
-            description: "The group details page is under construction.",
         });
     };
     
@@ -64,7 +59,7 @@ function GroupCard(props: ReturnType<typeof useAppStore>['groups'][0]) {
             </CardHeader>
             <CardContent className="flex-grow p-6 pt-2">
                 <div className="flex justify-between text-sm text-muted-foreground">
-                    <span>Members: <strong>{props.members}</strong></span>
+                    <span>Members: <strong>{props.members.length}</strong></span>
                     <span>Expenses: <strong>₹{props.expenses.toLocaleString()}</strong></span>
                 </div>
                 <div className="mt-4">
@@ -78,14 +73,16 @@ function GroupCard(props: ReturnType<typeof useAppStore>['groups'][0]) {
                 </div>
             </CardContent>
             <CardFooter className="bg-muted/50 p-4">
-                <Button className="w-full" onClick={handleViewDetails}>View Details & Split</Button>
+                 <SplitExpenseDialog group={props}>
+                    <Button className="w-full">View Details & Split</Button>
+                </SplitExpenseDialog>
             </CardFooter>
         </Card>
     );
 }
 
 function CreateGroupDialog() {
-    const { createGroup, addNotification } = useAppStore();
+    const { createGroup, addNotification, user } = useAppStore();
     const { toast } = useToast();
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
@@ -102,15 +99,17 @@ function CreateGroupDialog() {
             return;
         }
 
-        createGroup({ 
+        const newGroup: Group = { 
             name, 
             description,
-            members: 1,
+            members: user ? [{id: user.email, name: user.name}] : [],
             expenses: 0,
             image: "https://placehold.co/600x400.png",
             'data-ai-hint': 'group fun',
             code: Math.random().toString(36).substring(2, 8).toUpperCase() 
-        });
+        }
+
+        createGroup(newGroup);
 
         addNotification({
             id: Date.now().toString(),
@@ -211,3 +210,5 @@ function JoinGroupDialog() {
         </Dialog>
     )
 }
+
+    
