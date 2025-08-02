@@ -155,17 +155,18 @@ export const useAppStore = create<AppState>()(
             return { success: false, message: `You are already a member of "${groupToJoin.name}".` };
         }
 
-        const updatedGroups = groups.map(group => {
-            if (group.code === code) {
-                return {
-                    ...group,
-                    members: [...group.members, { id: user.id, name: user.name }]
-                };
-            }
-            return group;
-        });
+        set((state) => ({
+            groups: state.groups.map(group => {
+                if (group.code === code) {
+                    return {
+                        ...group,
+                        members: [...group.members, { id: user.id, name: user.name }]
+                    };
+                }
+                return group;
+            })
+        }));
 
-        set({ groups: updatedGroups });
         return { success: true, message: `You have joined the group: "${groupToJoin.name}"` };
       },
       addNotification: (notification) => set((state) => ({ notifications: [notification, ...state.notifications] })),
