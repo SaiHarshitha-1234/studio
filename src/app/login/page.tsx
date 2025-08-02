@@ -13,8 +13,8 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
 export default function LoginPage() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const [email, setEmail] = useState('user@example.com');
+    const [password, setPassword] = useState('password123');
     const [showPassword, setShowPassword] = useState(false);
     const { login, isAuthenticated, user } = useAppStore();
     const router = useRouter();
@@ -37,7 +37,7 @@ export default function LoginPage() {
         }
 
         // Use a default user if no user is registered yet for demo purposes
-        const userToLoginWith = user || {email: 'user@example.com', passwordHash: 'password123'};
+        const userToLoginWith = user || {email: 'user@example.com', passwordHash: 'password123', name: 'Demo User'};
 
         if (email === userToLoginWith.email && password === userToLoginWith.passwordHash) {
              const success = login(email, password);

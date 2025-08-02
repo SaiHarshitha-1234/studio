@@ -23,12 +23,10 @@ import { Progress } from '@/components/ui/progress';
 import type { Group } from '@/hooks/use-app-store';
 
 export default function DashboardPage() {
-  const { groups, transactions, debts } = useAppStore();
+  const { groups, transactions, debts, user } = useAppStore();
   const totalExpenses = transactions.reduce((acc, tx) => acc + Math.abs(tx.amount), 0);
   const totalBudget = 350000; // Placeholder value
   
-  const { user } = useAppStore();
-
   const totalOwedByYou = debts
     .filter(d => d.from.id === user?.email)
     .reduce((acc, debt) => acc + debt.amount, 0);
