@@ -9,7 +9,8 @@ import { FileDown, ArrowDown, ArrowUp, TrendingUp } from "lucide-react"
 import { useAppStore } from "@/hooks/use-app-store"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-
+import jsPDF from "jspdf"
+import autoTable from "jspdf-autotable"
 
 export default function ReportsPage() {
     const { transactions } = useAppStore();
@@ -44,6 +45,37 @@ export default function ReportsPage() {
     const highestCategory = categoryData.reduce((max, cat) => cat.value > max.value ? cat : max, categoryData[0] || { name: 'N/A', value: 0});
     const recentLargeTransactions = transactions.filter(tx => Math.abs(tx.amount) > 5000).slice(0, 5);
 
+    const handleExport = () => {
+        const doc = new jsPDF();
+
+        // Title
+        doc.setFontSize(22);
+        doc.text("BudgetZen Expense Report", 14, 22);
+
+        // Summary Cards
+        doc.setFontSize(12);
+        doc.text(`Total Expenses: ₹${totalExpenses.toLocaleString()}`, 14, 40);
+        doc.text(`Average Transaction: ₹${avgTransaction.toLocaleString(undefined, {maximumFractionDigits: 2})}`, 14, 48);
+        doc.text(`Highest Spending Category: ${highestCategory.name} (₹${highestCategory.value.toLocaleString()})`, 14, 56);
+
+        // Transactions Table
+        autoTable(doc, {
+            startY: 70,
+            head: [['Date', 'Description', 'Category', 'Group', 'Amount (₹)']],
+            body: transactions.map(tx => [
+                tx.date,
+                tx.description,
+                tx.category,
+                tx.group,
+                Math.abs(tx.amount).toFixed(2)
+            ]),
+            headStyles: { fillColor: [22, 163, 74] },
+            styles: { fontSize: 8 },
+        });
+
+        doc.save("BudgetZen_Report.pdf");
+    };
+
 
     return (
         <div className="flex flex-col gap-6">
@@ -52,7 +84,7 @@ export default function ReportsPage() {
                     <h1 className="text-3xl font-bold font-headline">Reports & Analysis</h1>
                     <p className="text-muted-foreground">Visualize your spending habits and financial health.</p>
                 </div>
-                <Button variant="outline">
+                <Button variant="outline" onClick={handleExport}>
                     <FileDown className="mr-2 h-4 w-4" /> Export Report
                 </Button>
             </div>
