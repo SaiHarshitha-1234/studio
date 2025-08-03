@@ -177,7 +177,7 @@ export const useAppStore = create<AppState>()(
             return { success: false, message: `You are already a member of "${groupToJoin.name}".` };
         }
 
-        groupToJoin.members = [...groupToJoin.members, { id: user.id, name: user.name }];
+        groupToJoin.members = [...groupToJoin.members, { id: user.email, name: user.name }];
         
         nextGroups[groupIndex] = groupToJoin;
 

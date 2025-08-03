@@ -49,7 +49,7 @@ export default function LoginPage() {
         } else {
             toast({
                 title: 'Login Failed',
-                description: 'Invalid email or password. Please try again.',
+                description: 'Invalid email or password. Please try again or sign up.',
                 variant: 'destructive',
             })
         }
