@@ -92,7 +92,7 @@ const initialGroups: Group[] = [
     { name: "Trip to Bali", description: "Planning our annual vacation!", members: [{id: 'jane@example.com', name: 'Jane S.'}, {id: 'mike@example.com', name: 'Mike W.'}, {id: defaultUser.email, name: defaultUser.name}], expenses: 49936, image: `https://placehold.co/600x400.png`, 'data-ai-hint': 'travel beach', code: "BALI2024" },
     { name: "Apartment Bills", description: "Monthly shared expenses for our apartment.", members: [{id: defaultUser.email, name: defaultUser.name}, {id: 'alex@example.com', name: 'Alex J.'}], expenses: 109128, image: `https://placehold.co/600x400.png`, 'data-ai-hint': 'apartment city', code: "HOME5RA" },
     { name: "Work Buddies", description: "For team lunches and events.", members: [{id: 'sara@example.com', name: 'Sara K.'}, {id: defaultUser.email, name: defaultUser.name}], expenses: 1500, image: `https://placehold.co/600x400.png`, 'data-ai-hint': 'office team', code: "WRKBUD" },
-    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: 'leo@example.com', name: 'Leo P.'}, {id: defaultUser.email, name: defaultUser.name}], expenses: 8000, image: `https://placehold.co/600x400.png`, 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
+    { name: "Side Hustle", description: "Tracking costs for our freelance project.", members: [{id: 'leo@example.com', name: 'Leo P.'}, {id: defaultUser.email, name: 'Demo User'}], expenses: 8000, image: `https://placehold.co/600x400.png`, 'data-ai-hint': 'freelance project', code: "HUSTLE1" },
 ];
 
 const initialNotifications: Notification[] = [
@@ -117,6 +117,7 @@ const initialState = {
   debts: [],
 };
 
+const storageName = 'budget-zen-storage';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -154,7 +155,10 @@ export const useAppStore = create<AppState>()(
         }
         return false;
       },
-      logout: () => set(initialState),
+      logout: () => {
+          localStorage.removeItem(storageName);
+          set(initialState)
+      },
       addTransaction: (transaction) => set((state) => ({ transactions: [transaction, ...state.transactions] })),
       createGroup: (group) => set((state) => ({ groups: [group, ...state.groups] })),
       joinGroup: (code) => {
@@ -257,7 +261,7 @@ export const useAppStore = create<AppState>()(
       }
     }),
     {
-      name: 'budget-zen-storage', 
+      name: storageName, 
       storage: createJSONStorage(() => localStorage), 
     }
   )

@@ -37,7 +37,6 @@ import React, { useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { PanelLeft, IndianRupee } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardLayout({
   children,
@@ -46,15 +45,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { toast } = useToast();
-  const { isAuthenticated, logout, notifications, markAllAsRead } = useAppStore(
-    (state) => ({
-      isAuthenticated: state.isAuthenticated,
-      logout: state.logout,
-      notifications: state.notifications,
-      markAllAsRead: state.markAllAsRead,
-    })
-  );
+  const { isAuthenticated, logout, notifications, markAllAsRead, user } = useAppStore();
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -210,9 +201,9 @@ export default function DashboardLayout({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>{user?.name || 'My Account'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <Link href="/">
+              <Link href="/dashboard/help">
                 <DropdownMenuItem>
                   <Settings className="mr-2 h-4 w-4" />
                   <span>Settings</span>
