@@ -107,17 +107,21 @@ const initialDebts: Debt[] = [
     { id: 'debt3', from: {id: 'mike@example.com', name: 'Mike W.'}, to: {id: 'user@example.com', name: 'Demo User'}, amount: 12550, groupName: 'Trip to Bali' },
 ];
 
+const initialState = {
+  isAuthenticated: false,
+  user: null,
+  registeredUsers: [defaultUser], // Start with the demo user
+  transactions: [],
+  groups: [],
+  notifications: [],
+  debts: [],
+};
+
 
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      isAuthenticated: false,
-      user: null,
-      registeredUsers: [defaultUser], // Start with the demo user
-      transactions: [],
-      groups: [],
-      notifications: [],
-      debts: [],
+        ...initialState,
       register: (name, email, password) => {
         const { registeredUsers } = get();
         if (registeredUsers.some(u => u.email === email)) {
@@ -150,15 +154,7 @@ export const useAppStore = create<AppState>()(
         }
         return false;
       },
-      logout: () => set({ 
-        isAuthenticated: false, 
-        user: null,
-        // Also clear user-specific data on logout
-        transactions: [],
-        groups: [],
-        notifications: [],
-        debts: [],
-      }),
+      logout: () => set(initialState),
       addTransaction: (transaction) => set((state) => ({ transactions: [transaction, ...state.transactions] })),
       createGroup: (group) => set((state) => ({ groups: [group, ...state.groups] })),
       joinGroup: (code) => {

@@ -78,6 +78,7 @@ export default function DashboardLayout({
   ];
 
   const handleLogout = () => {
+    logout();
     router.push('/logout');
   }
 
