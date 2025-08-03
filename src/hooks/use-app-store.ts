@@ -61,7 +61,7 @@ type AppState = {
     notifications: Notification[];
     debts: Debt[];
     register: (name: string, email: string, pass: string) => { success: boolean, message: string };
-    login: (email: string, pass: string) => boolean;
+    login: (email: string, pass: string) => { success: boolean; message: string };
     logout: () => void;
     addTransaction: (transaction: Transaction) => void;
     createGroup: (group: Group) => void;
@@ -138,20 +138,25 @@ export const useAppStore = create<AppState>()(
       },
       login: (email, password) => {
         const { registeredUsers } = get();
-        const userToAuth = registeredUsers.find(u => u.email === email && u.passwordHash === password);
-        
-        if (userToAuth) {
-            set({ 
-                isAuthenticated: true, 
-                user: { name: userToAuth.name, email: userToAuth.email, passwordHash: userToAuth.passwordHash },
-                transactions: initialTransactions,
-                groups: initialGroups,
-                notifications: initialNotifications,
-                debts: initialDebts,
-            });
-            return true;
+        const userExists = registeredUsers.find(u => u.email === email);
+
+        if (!userExists) {
+            return { success: false, message: "No account found with this email. Please sign up." };
         }
-        return false;
+
+        if (userExists.passwordHash !== password) {
+             return { success: false, message: "Invalid password. Please try again." };
+        }
+        
+        set({ 
+            isAuthenticated: true, 
+            user: { name: userExists.name, email: userExists.email, passwordHash: userExists.passwordHash },
+            transactions: initialTransactions,
+            groups: initialGroups,
+            notifications: initialNotifications,
+            debts: initialDebts,
+        });
+        return { success: true, message: "Login successful!"};
       },
       logout: () => {
           localStorage.removeItem(storageName);

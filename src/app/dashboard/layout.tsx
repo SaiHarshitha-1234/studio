@@ -45,7 +45,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated, logout, notifications, markAllAsRead, user } = useAppStore();
+  const { isAuthenticated, notifications, markAllAsRead, user } = useAppStore();
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -69,7 +69,6 @@ export default function DashboardLayout({
   ];
 
   const handleLogout = () => {
-    logout();
     router.push('/logout');
   }
 

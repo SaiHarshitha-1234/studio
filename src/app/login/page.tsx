@@ -39,8 +39,9 @@ export default function LoginPage() {
             return;
         }
 
-        const success = login(trimmedEmail, trimmedPassword);
-        if (success) {
+        const result = login(trimmedEmail, trimmedPassword);
+
+        if (result.success) {
             toast({
                 title: 'Login Successful!',
                 description: 'Welcome back!',
@@ -49,7 +50,7 @@ export default function LoginPage() {
         } else {
             toast({
                 title: 'Login Failed',
-                description: 'Invalid email or password. Please try again or sign up.',
+                description: result.message,
                 variant: 'destructive',
             })
         }
