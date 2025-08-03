@@ -13,8 +13,8 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
 export default function LoginPage() {
-    const [email, setEmail] = useState('user@example.com');
-    const [password, setPassword] = useState('password123');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const { login, isAuthenticated } = useAppStore();
     const router = useRouter();
@@ -27,7 +27,10 @@ export default function LoginPage() {
     }, [isAuthenticated, router]);
     
     const handleLogin = () => {
-        if (!email.trim() || !password.trim()) {
+        const trimmedEmail = email.trim();
+        const trimmedPassword = password.trim();
+
+        if (!trimmedEmail || !trimmedPassword) {
             toast({
                 title: 'Login Failed',
                 description: 'Please enter your email and password.',
@@ -36,7 +39,7 @@ export default function LoginPage() {
             return;
         }
 
-        const success = login(email, password);
+        const success = login(trimmedEmail, trimmedPassword);
         if (success) {
             toast({
                 title: 'Login Successful!',
@@ -61,7 +64,7 @@ export default function LoginPage() {
                 BudgetZen
             </Link>
           <CardTitle className="text-3xl font-bold font-headline">Welcome Back</CardTitle>
-          <CardDescription>Enter your credentials to access your dashboard. (Demo user filled in for you)</CardDescription>
+          <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -93,3 +96,4 @@ export default function LoginPage() {
 }
 
     
+

@@ -114,14 +114,17 @@ export const useAppStore = create<AppState>()(
       isAuthenticated: false,
       user: null,
       registeredUsers: [defaultUser], // Start with the demo user
-      transactions: initialTransactions,
-      groups: initialGroups,
-      notifications: initialNotifications,
-      debts: initialDebts,
+      transactions: [],
+      groups: [],
+      notifications: [],
+      debts: [],
       register: (name, email, password) => {
         const { registeredUsers } = get();
         if (registeredUsers.some(u => u.email === email)) {
             return { success: false, message: 'User with this email already exists.' };
+        }
+         if (/\s/.test(password)) {
+            return { success: false, message: 'Password cannot contain spaces.' };
         }
         // In a real app, you would hash the password.
         const newUser = { name, email, passwordHash: password };
@@ -133,14 +136,15 @@ export const useAppStore = create<AppState>()(
         const userToAuth = registeredUsers.find(u => u.email === email && u.passwordHash === password);
         
         if (userToAuth) {
+            const isDemoUser = userToAuth.email === defaultUser.email;
             set({ 
                 isAuthenticated: true, 
                 user: { name: userToAuth.name, email: userToAuth.email, passwordHash: userToAuth.passwordHash },
                 // Reset to initial demo data on login for a consistent demo experience
-                transactions: initialTransactions,
-                groups: initialGroups,
-                notifications: initialNotifications,
-                debts: initialDebts,
+                transactions: isDemoUser ? initialTransactions : [],
+                groups: isDemoUser ? initialGroups : [],
+                notifications: isDemoUser ? initialNotifications : [],
+                debts: isDemoUser ? initialDebts : [],
             });
             return true;
         }

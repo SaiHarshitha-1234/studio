@@ -39,7 +39,7 @@ export default function Home() {
             <p className="max-w-2xl mx-auto text-lg text-muted-foreground md:text-xl mb-8">
               BudgetZen makes it easy to track your spending, manage group budgets, and settle up debts with friends and family. Real-time, collaborative, and hassle-free.
             </p>
-            <Link href="/signup">
+            <Link href="/login">
               <Button size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
                 Get Started for Free
               </Button>

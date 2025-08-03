@@ -27,7 +27,11 @@ export default function SignupPage() {
     }, [isAuthenticated, router]);
 
     const handleRegister = () => {
-        if(!name.trim() || !email.trim() || !password.trim()) {
+        const trimmedName = name.trim();
+        const trimmedEmail = email.trim();
+        const trimmedPassword = password.trim();
+
+        if(!trimmedName || !trimmedEmail || !trimmedPassword) {
             toast({
                 title: 'Sign-up Failed',
                 description: 'Please fill in all fields.',
@@ -36,16 +40,16 @@ export default function SignupPage() {
             return;
         }
 
-        if (password.length < 6) {
+        if (/\s/.test(trimmedPassword)) {
              toast({
                 title: 'Sign-up Failed',
-                description: 'Password must be at least 6 characters long.',
+                description: 'Password cannot contain spaces.',
                 variant: 'destructive',
             })
             return;
         }
         
-        const result = register(name, email, password);
+        const result = register(trimmedName, trimmedEmail, trimmedPassword);
 
         if (result.success) {
             addNotification({
