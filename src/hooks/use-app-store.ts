@@ -141,15 +141,13 @@ export const useAppStore = create<AppState>()(
         const userToAuth = registeredUsers.find(u => u.email === email && u.passwordHash === password);
         
         if (userToAuth) {
-            const isDemoUser = userToAuth.email === defaultUser.email;
             set({ 
                 isAuthenticated: true, 
                 user: { name: userToAuth.name, email: userToAuth.email, passwordHash: userToAuth.passwordHash },
-                // Reset to initial demo data on login for a consistent demo experience
-                transactions: isDemoUser ? initialTransactions : [],
-                groups: isDemoUser ? initialGroups : [],
-                notifications: isDemoUser ? initialNotifications : [],
-                debts: isDemoUser ? initialDebts : [],
+                transactions: initialTransactions,
+                groups: initialGroups,
+                notifications: initialNotifications,
+                debts: initialDebts,
             });
             return true;
         }
