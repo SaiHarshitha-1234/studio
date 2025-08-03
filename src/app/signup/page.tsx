@@ -50,7 +50,7 @@ export default function SignupPage() {
         if (result.success) {
             addNotification({
                 id: Date.now().toString(),
-                message: `Welcome, ${name}! Your account is ready.`,
+                message: `Welcome! Your account is ready. Please log in.`,
                 read: false,
             });
             toast({

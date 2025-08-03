@@ -55,6 +55,7 @@ type SplitExpensePayload = {
 type AppState = {
     isAuthenticated: boolean;
     user: User | null;
+    registeredUsers: User[];
     transactions: Transaction[];
     groups: Group[];
     notifications: Notification[];
@@ -110,34 +111,50 @@ const initialDebts: Debt[] = [
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      isAuthenticated: true,
-      user: defaultUser,
+      isAuthenticated: false,
+      user: null,
+      registeredUsers: [defaultUser], // Start with the demo user
       transactions: initialTransactions,
       groups: initialGroups,
       notifications: initialNotifications,
       debts: initialDebts,
       register: (name, email, password) => {
-        // This is a simplified registration. A real app would have a user list.
-        const { user } = get();
-        if (user && user.email === email) {
+        const { registeredUsers } = get();
+        if (registeredUsers.some(u => u.email === email)) {
             return { success: false, message: 'User with this email already exists.' };
         }
         // In a real app, you would hash the password.
         const newUser = { name, email, passwordHash: password };
-        set({ user: newUser }); // Should set this as the registered user, but for demo we just check this one user.
+        set(state => ({ registeredUsers: [...state.registeredUsers, newUser] }));
         return { success: true, message: 'Registration successful!' };
       },
       login: (email, password) => {
-        // Fallback to a default user for demo purposes if no one has signed up
-        const userToAuth = get().user || defaultUser;
+        const { registeredUsers } = get();
+        const userToAuth = registeredUsers.find(u => u.email === email && u.passwordHash === password);
         
-        if (userToAuth && userToAuth.email === email && userToAuth.passwordHash === password) {
-            set({ isAuthenticated: true, user: { name: userToAuth.name, email: userToAuth.email, passwordHash: userToAuth.passwordHash } });
+        if (userToAuth) {
+            set({ 
+                isAuthenticated: true, 
+                user: { name: userToAuth.name, email: userToAuth.email, passwordHash: userToAuth.passwordHash },
+                // Reset to initial demo data on login for a consistent demo experience
+                transactions: initialTransactions,
+                groups: initialGroups,
+                notifications: initialNotifications,
+                debts: initialDebts,
+            });
             return true;
         }
         return false;
       },
-      logout: () => set({ isAuthenticated: false, user: null }),
+      logout: () => set({ 
+        isAuthenticated: false, 
+        user: null,
+        // Also clear user-specific data on logout
+        transactions: [],
+        groups: [],
+        notifications: [],
+        debts: [],
+      }),
       addTransaction: (transaction) => set((state) => ({ transactions: [transaction, ...state.transactions] })),
       createGroup: (group) => set((state) => ({ groups: [group, ...state.groups] })),
       joinGroup: (code) => {
@@ -151,18 +168,16 @@ export const useAppStore = create<AppState>()(
             return { success: false, message: 'Invalid group code.' };
         }
 
-        const groupToJoin = groups[groupIndex];
+        const nextGroups = [...groups];
+        const groupToJoin = {...nextGroups[groupIndex]};
+
         if (groupToJoin.members.some(member => member.id === user.id)) {
             return { success: false, message: `You are already a member of "${groupToJoin.name}".` };
         }
 
-        const updatedGroup = {
-            ...groupToJoin,
-            members: [...groupToJoin.members, { id: user.id, name: user.name }]
-        };
+        groupToJoin.members = [...groupToJoin.members, { id: user.id, name: user.name }];
         
-        const nextGroups = [...groups];
-        nextGroups[groupIndex] = updatedGroup;
+        nextGroups[groupIndex] = groupToJoin;
 
         set({ groups: nextGroups });
         return { success: true, message: `You have joined the group: "${groupToJoin.name}"` };
@@ -247,5 +262,3 @@ export const useAppStore = create<AppState>()(
     }
   )
 );
-
-    
