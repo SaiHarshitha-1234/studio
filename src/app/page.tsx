@@ -63,14 +63,9 @@ export default function Home() {
                 description="Visualize your spending with beautiful charts. Understand where your money goes and make smarter financial decisions."
               />
               <FeatureCard
-                icon={
-                  <div className="relative h-10 w-10">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    <span className="absolute -top-1 -right-1 text-xs bg-accent text-accent-foreground font-bold rounded-full px-1.5 py-0.5">AI</span>
-                  </div>
-                }
-                title="AI-Powered Categorization"
-                description="Our smart AI automatically suggests categories for your expenses, saving you time and effort."
+                icon={<CheckCircle className="h-10 w-10 text-primary" />}
+                title="Automatic Categorization"
+                description="BudgetZen automatically suggests categories for your expenses, saving you time and effort."
               />
               <FeatureCard
                 icon={<ShieldCheck className="h-10 w-10 text-primary" />}
@@ -94,7 +89,7 @@ export default function Home() {
                     <StepCard
                         step="2"
                         title="Add Expenses"
-                        description="Log your personal or group expenses as they happen. Our AI will help you categorize them instantly."
+                        description="Log your personal or group expenses as they happen. Our app will help you categorize them instantly."
                     />
                     <StepCard
                         step="3"
